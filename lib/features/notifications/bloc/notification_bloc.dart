@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:splitsathi/features/notifications/bloc/notification_event.dart';
-import 'package:splitsathi/features/notifications/bloc/notification_state.dart';
-import 'package:splitsathi/features/notifications/repository/notification_repository.dart';
+import 'package:splitmitra/features/notifications/bloc/notification_event.dart';
+import 'package:splitmitra/features/notifications/bloc/notification_state.dart';
+import 'package:splitmitra/features/notifications/repository/notification_repository.dart';
 
 class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
   final NotificationRepository _notificationRepository;

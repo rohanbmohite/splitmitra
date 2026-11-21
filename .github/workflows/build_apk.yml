@@ -56,12 +56,12 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: splitsathi-${{ inputs.build_type }}-apk
+          name: splitmitra-${{ inputs.build_type }}-apk
           path: build/app/outputs/flutter-apk/app-${{ inputs.build_type }}.apk
 
       - name: Upload obfuscation symbols (release only)
         if: ${{ inputs.build_type == 'release' }}
         uses: actions/upload-artifact@v4
         with:
-          name: splitsathi-release-symbols
+          name: splitmitra-release-symbols
           path: build/symbols

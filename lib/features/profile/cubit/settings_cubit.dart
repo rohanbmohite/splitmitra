@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:splitsathi/core/security/biometric_service.dart';
+import 'package:splitmitra/core/security/biometric_service.dart';
 
 class SettingsState extends Equatable {
   final bool biometricSupported;

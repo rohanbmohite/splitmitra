@@ -1,9 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-import 'package:splitsathi/app.dart';
-import 'package:splitsathi/core/di/service_locator.dart';
-import 'package:splitsathi/firebase_options.dart';
+import 'package:splitmitra/app.dart';
+import 'package:splitmitra/core/di/service_locator.dart';
+import 'package:splitmitra/firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:splitsathi/features/groups/models/group_model.dart';
+import 'package:splitmitra/features/groups/models/group_model.dart';
 
 enum GroupStatus { initial, loading, loaded, creating, created, error }
 

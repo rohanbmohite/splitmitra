@@ -16,7 +16,7 @@ class DeveloperModeGuard extends StatefulWidget {
 
 class _DeveloperModeGuardState extends State<DeveloperModeGuard>
     with WidgetsBindingObserver {
-  static const _platform = MethodChannel('com.rohan.splitsathi/settings');
+  static const _platform = MethodChannel('com.rohan.splitmitra/settings');
   static const _dismissedKey = 'dev_mode_warning_dismissed';
   OverlayEntry? _overlayEntry;
 

@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:splitsathi/core/constants/group_icons.dart';
+import 'package:splitmitra/core/constants/group_icons.dart';
 
 class GroupModel {
   final String id;

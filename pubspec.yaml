@@ -1,4 +1,4 @@
-name: splitsathi
+name: splitmitra
 description: "A new Flutter project."
 publish_to: 'none' 
 
@@ -76,10 +76,9 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   ios: true
-
   image_path: "assets/images/app_icon.png"
-
-  adaptive_icon_background: "#7B3FF2"
+  min_sdk_android: 21
+  adaptive_icon_background: "#5B4FE8"
   adaptive_icon_foreground: "assets/images/app_icon.png"
 
   remove_alpha_ios: true

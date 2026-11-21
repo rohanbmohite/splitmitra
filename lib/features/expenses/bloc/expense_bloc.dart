@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:splitsathi/features/expenses/bloc/expense_event.dart';
-import 'package:splitsathi/features/expenses/bloc/expense_state.dart';
-import 'package:splitsathi/features/expenses/repository/expense_repository.dart';
+import 'package:splitmitra/features/expenses/bloc/expense_event.dart';
+import 'package:splitmitra/features/expenses/bloc/expense_state.dart';
+import 'package:splitmitra/features/expenses/repository/expense_repository.dart';
 
 class ExpenseBloc extends Bloc<ExpenseEvent, ExpenseState> {
   final ExpenseRepository _expenseRepository;

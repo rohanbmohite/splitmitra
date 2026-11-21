@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:splitsathi/features/groups/cubit/create_group_form_state.dart';
-import 'package:splitsathi/features/groups/repository/group_repository.dart';
+import 'package:splitmitra/features/groups/cubit/create_group_form_state.dart';
+import 'package:splitmitra/features/groups/repository/group_repository.dart';
 
 class CreateGroupFormCubit extends Cubit<CreateGroupFormState> {
   final GroupRepository _groupRepository;

@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:splitsathi/core/utils/debt_simplifier.dart';
-import 'package:splitsathi/core/utils/recurrence_helper.dart';
-import 'package:splitsathi/features/expenses/models/expense_model.dart';
-import 'package:splitsathi/features/expenses/repository/expense_repository.dart';
-import 'package:splitsathi/features/groups/models/group_model.dart';
-import 'package:splitsathi/features/groups/repository/group_repository.dart';
+import 'package:splitmitra/core/utils/debt_simplifier.dart';
+import 'package:splitmitra/core/utils/recurrence_helper.dart';
+import 'package:splitmitra/features/expenses/models/expense_model.dart';
+import 'package:splitmitra/features/expenses/repository/expense_repository.dart';
+import 'package:splitmitra/features/groups/models/group_model.dart';
+import 'package:splitmitra/features/groups/repository/group_repository.dart';
 
 enum GroupDetailStatus { loading, loaded, notFound, error }
 

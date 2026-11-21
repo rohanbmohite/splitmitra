@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:splitsathi/core/di/service_locator.dart';
-import 'package:splitsathi/services/analytics_service.dart';
+import 'package:splitmitra/core/di/service_locator.dart';
+import 'package:splitmitra/services/analytics_service.dart';
 import '../models/group_model.dart';
 import '../repository/group_repository.dart';
 import 'group_event.dart';

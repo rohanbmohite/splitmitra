@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:go_router/go_router.dart';
-import 'package:splitsathi/core/di/service_locator.dart';
-import 'package:splitsathi/features/auth/repository/auth_repository.dart';
+import 'package:splitmitra/core/di/service_locator.dart';
+import 'package:splitmitra/features/auth/repository/auth_repository.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});

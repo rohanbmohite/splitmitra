@@ -1,12 +1,12 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:splitsathi/core/di/service_locator.dart';
-import 'package:splitsathi/features/auth/bloc/auth_event.dart';
-import 'package:splitsathi/features/auth/bloc/auth_state.dart';
-import 'package:splitsathi/features/auth/repository/auth_repository.dart';
-import 'package:splitsathi/features/groups/bloc/group_bloc.dart';
-import 'package:splitsathi/features/home/cubit/home_summary_cubit.dart';
-import 'package:splitsathi/features/notifications/bloc/notification_bloc.dart';
-import 'package:splitsathi/services/analytics_service.dart';
+import 'package:splitmitra/core/di/service_locator.dart';
+import 'package:splitmitra/features/auth/bloc/auth_event.dart';
+import 'package:splitmitra/features/auth/bloc/auth_state.dart';
+import 'package:splitmitra/features/auth/repository/auth_repository.dart';
+import 'package:splitmitra/features/groups/bloc/group_bloc.dart';
+import 'package:splitmitra/features/home/cubit/home_summary_cubit.dart';
+import 'package:splitmitra/features/notifications/bloc/notification_bloc.dart';
+import 'package:splitmitra/services/analytics_service.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final AuthRepository _authRepository;

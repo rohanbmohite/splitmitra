@@ -2,15 +2,15 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:splitsathi/core/di/service_locator.dart';
-import 'package:splitsathi/core/router/app_routes.dart';
-import 'package:splitsathi/core/theme/app_theme.dart';
-import 'package:splitsathi/core/theme/theme_cubit.dart';
-import 'package:splitsathi/features/auth/bloc/auth_bloc.dart';
-import 'package:splitsathi/features/auth/bloc/auth_event.dart';
-import 'package:splitsathi/features/auth/repository/auth_repository.dart';
-import 'package:splitsathi/features/profile/cubit/settings_cubit.dart';
-import 'package:splitsathi/services/analytics_service.dart';
+import 'package:splitmitra/core/di/service_locator.dart';
+import 'package:splitmitra/core/router/app_routes.dart';
+import 'package:splitmitra/core/theme/app_theme.dart';
+import 'package:splitmitra/core/theme/theme_cubit.dart';
+import 'package:splitmitra/features/auth/bloc/auth_bloc.dart';
+import 'package:splitmitra/features/auth/bloc/auth_event.dart';
+import 'package:splitmitra/features/auth/repository/auth_repository.dart';
+import 'package:splitmitra/features/profile/cubit/settings_cubit.dart';
+import 'package:splitmitra/services/analytics_service.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});

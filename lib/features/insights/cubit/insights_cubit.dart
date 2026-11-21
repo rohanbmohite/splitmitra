@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:splitsathi/features/expenses/models/expense_model.dart';
-import 'package:splitsathi/features/expenses/repository/expense_repository.dart';
+import 'package:splitmitra/features/expenses/models/expense_model.dart';
+import 'package:splitmitra/features/expenses/repository/expense_repository.dart';
 
 class CategoryBreakdown extends Equatable {
   final String category;

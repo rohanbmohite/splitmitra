@@ -1,4 +1,4 @@
-# splitsathi
+# splitmitra
 
 A new Flutter project.
 

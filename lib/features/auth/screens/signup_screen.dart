@@ -5,12 +5,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:go_router/go_router.dart';
-import 'package:splitsathi/core/di/service_locator.dart';
-import 'package:splitsathi/core/router/app_routes.dart';
-import 'package:splitsathi/core/theme/app_theme.dart';
-import 'package:splitsathi/features/auth/bloc/auth_bloc.dart';
-import 'package:splitsathi/features/auth/bloc/auth_event.dart';
-import 'package:splitsathi/features/auth/bloc/auth_state.dart';
+import 'package:splitmitra/core/di/service_locator.dart';
+import 'package:splitmitra/core/router/app_routes.dart';
+import 'package:splitmitra/core/theme/app_theme.dart';
+import 'package:splitmitra/features/auth/bloc/auth_bloc.dart';
+import 'package:splitmitra/features/auth/bloc/auth_event.dart';
+import 'package:splitmitra/features/auth/bloc/auth_state.dart';
 
 class SignupScreen extends StatelessWidget {
   const SignupScreen({super.key});

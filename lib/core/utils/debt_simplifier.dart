@@ -1,4 +1,4 @@
-import 'package:splitsathi/features/expenses/models/expense_model.dart';
+import 'package:splitmitra/features/expenses/models/expense_model.dart';
 
 class MemberBalance {
   final String userId;

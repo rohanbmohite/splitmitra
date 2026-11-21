@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:splitsathi/features/notifications/models/notification_model.dart';
+import 'package:splitmitra/features/notifications/models/notification_model.dart';
 
 class NotificationRepository {
   final FirebaseFirestore _firestore;

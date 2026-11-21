@@ -1,8 +1,11 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:splitsathi/core/di/service_locator.dart';
-import 'package:splitsathi/core/utils/app_info_service.dart';
+import 'package:splitmitra/core/di/service_locator.dart';
+import 'package:splitmitra/core/utils/app_info_service.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+const String _privacyPolicyUrl = 'https://m3rohan.github.io/splitsathi/';
+const String _contactEmail = 'rohanmohite6785@gmail.com';
 
 class AboutUsScreen extends StatelessWidget {
   const AboutUsScreen({super.key});
@@ -17,7 +20,7 @@ class AboutUsScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'SplitSathi',
+              'app_name'.tr(),
               style: Theme.of(
                 context,
               ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
@@ -43,23 +46,18 @@ class AboutUsScreen extends StatelessWidget {
               leading: const Icon(Icons.privacy_tip_outlined),
               title: Text('privacy_policy'.tr()),
               trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () =>
-                  launchUrl(Uri.parse('https://your-privacy-policy-url.com')),
+              onTap: () => launchUrl(
+                Uri.parse(_privacyPolicyUrl),
+                mode: LaunchMode.externalApplication,
+              ),
             ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.description_outlined),
-              title: Text('terms_of_service'.tr()),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => launchUrl(Uri.parse('https://your-terms-url.com')),
-            ),
+
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.mail_outline_rounded),
               title: Text('contact_us'.tr()),
               trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () =>
-                  launchUrl(Uri.parse('mailto:your-email@example.com')),
+              onTap: () => launchUrl(Uri.parse('mailto:$_contactEmail')),
             ),
           ],
         ),

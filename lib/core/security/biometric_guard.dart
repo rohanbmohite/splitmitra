@@ -1,5 +1,5 @@
-import 'package:splitsathi/core/di/service_locator.dart';
-import 'package:splitsathi/core/security/biometric_service.dart';
+import 'package:splitmitra/core/di/service_locator.dart';
+import 'package:splitmitra/core/security/biometric_service.dart';
 
 class BiometricGuard {
   BiometricGuard._();

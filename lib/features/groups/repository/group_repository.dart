@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:splitsathi/core/constants/group_icons.dart';
-import 'package:splitsathi/features/groups/models/group_model.dart';
+import 'package:splitmitra/core/constants/group_icons.dart';
+import 'package:splitmitra/features/groups/models/group_model.dart';
 
 class GroupRepository {
   final FirebaseFirestore _firestore;

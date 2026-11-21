@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:splitsathi/features/expenses/models/expense_model.dart';
+import 'package:splitmitra/features/expenses/models/expense_model.dart';
 
 class ExpenseRepository {
   final FirebaseFirestore _firebaseFirestore;

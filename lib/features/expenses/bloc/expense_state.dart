@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:splitsathi/features/expenses/models/expense_model.dart';
+import 'package:splitmitra/features/expenses/models/expense_model.dart';
 
 enum ExpenseStatus { initial, loading, loaded, adding, added, error }
 

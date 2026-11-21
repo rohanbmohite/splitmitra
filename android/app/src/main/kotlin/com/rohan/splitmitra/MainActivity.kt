@@ -1,4 +1,4 @@
-package com.rohan.splitsathi
+package com.rohan.splitmitra
 
 import android.content.Intent
 import android.provider.Settings
@@ -7,7 +7,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterFragmentActivity() {
-    private val CHANNEL = "com.rohan.splitsathi/settings"
+    private val CHANNEL = "com.rohan.splitmitra/settings"
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)

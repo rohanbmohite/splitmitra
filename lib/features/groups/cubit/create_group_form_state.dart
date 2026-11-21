@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:splitsathi/core/constants/group_icons.dart';
+import 'package:splitmitra/core/constants/group_icons.dart';
 
 class CreateGroupFormState extends Equatable {
   final String selectedEmoji;

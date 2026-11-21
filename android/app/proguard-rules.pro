@@ -11,7 +11,7 @@
 -keep class com.google.android.gms.** { *; }
 
 # Keep your MethodChannel native code (used for Developer Options detection)
--keep class com.rohan.splitsathi.** { *; }
+-keep class com.rohan.splitmitra.** { *; }
 
 # Gson/JSON models (if any reflection-based parsing is used internally by plugins)
 -keepattributes Signature

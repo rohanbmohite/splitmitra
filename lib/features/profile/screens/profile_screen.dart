@@ -3,13 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:splitsathi/core/constants/avatar_options.dart';
-import 'package:splitsathi/core/di/service_locator.dart';
-import 'package:splitsathi/core/router/app_routes.dart';
-import 'package:splitsathi/features/auth/bloc/auth_bloc.dart';
-import 'package:splitsathi/features/auth/bloc/auth_event.dart';
-import 'package:splitsathi/features/profile/repository/profile_repository.dart';
-import 'package:splitsathi/services/analytics_service.dart';
+import 'package:splitmitra/core/constants/avatar_options.dart';
+import 'package:splitmitra/core/di/service_locator.dart';
+import 'package:splitmitra/core/router/app_routes.dart';
+import 'package:splitmitra/features/auth/bloc/auth_bloc.dart';
+import 'package:splitmitra/features/auth/bloc/auth_event.dart';
+import 'package:splitmitra/features/profile/repository/profile_repository.dart';
+import 'package:splitmitra/services/analytics_service.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -222,7 +222,7 @@ class ProfileScreen extends StatelessWidget {
   }
 
   Future<void> _launchPlayStoreReview() async {
-    const packageName = 'com.rohan.splitsathi';
+    const packageName = 'com.rohan.splitmitra';
     final marketUri = Uri.parse('market://details?id=$packageName');
     final webUri = Uri.parse(
       'https://play.google.com/store/apps/details?id=$packageName',
@@ -238,9 +238,9 @@ class ProfileScreen extends StatelessWidget {
   }
 
   Future<void> _shareApp() async {
-    const packageName = 'com.rohan.splitsathi';
+    const packageName = 'com.rohan.splitmitra';
     await Share.share(
-      'Check out SplitSathi — split expenses with friends easily!\nhttps://play.google.com/store/apps/details?id=$packageName',
+      'Check out SplitMitra — split expenses with friends easily!\nhttps://play.google.com/store/apps/details?id=$packageName',
     );
     getIt<AnalyticsService>().logAppShared();
   }

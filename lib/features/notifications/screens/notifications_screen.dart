@@ -3,16 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:splitsathi/core/di/service_locator.dart';
-import 'package:splitsathi/core/router/app_routes.dart';
-import 'package:splitsathi/services/analytics_service.dart';
+import 'package:splitmitra/core/di/service_locator.dart';
+import 'package:splitmitra/core/router/app_routes.dart';
+import 'package:splitmitra/services/analytics_service.dart';
 import 'package:timeago/timeago.dart' as timeago;
-import 'package:splitsathi/features/auth/bloc/auth_bloc.dart';
-import 'package:splitsathi/features/notifications/bloc/notification_bloc.dart';
-import 'package:splitsathi/features/notifications/bloc/notification_event.dart';
-import 'package:splitsathi/features/notifications/bloc/notification_state.dart';
-import 'package:splitsathi/features/notifications/models/notification_model.dart';
-import 'package:splitsathi/features/notifications/repository/notification_repository.dart';
+import 'package:splitmitra/features/auth/bloc/auth_bloc.dart';
+import 'package:splitmitra/features/notifications/bloc/notification_bloc.dart';
+import 'package:splitmitra/features/notifications/bloc/notification_event.dart';
+import 'package:splitmitra/features/notifications/bloc/notification_state.dart';
+import 'package:splitmitra/features/notifications/models/notification_model.dart';
+import 'package:splitmitra/features/notifications/repository/notification_repository.dart';
 
 class NotificationsScreen extends StatelessWidget {
   const NotificationsScreen({super.key});

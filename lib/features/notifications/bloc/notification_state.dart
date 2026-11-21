@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:splitsathi/features/notifications/models/notification_model.dart';
+import 'package:splitmitra/features/notifications/models/notification_model.dart';
 
 class NotificationState extends Equatable {
   final List<NotificationModel> notifications;
