@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:splitmitra/core/constants/group_icons.dart';
 import 'package:splitmitra/core/di/service_locator.dart';
+import 'package:splitmitra/core/privacy/consent_dialog.dart';
 import 'package:splitmitra/core/router/app_routes.dart';
 import 'package:splitmitra/core/theme/app_theme.dart';
 import 'package:splitmitra/features/auth/bloc/auth_bloc.dart';
@@ -17,6 +18,7 @@ import 'package:splitmitra/features/home/cubit/home_summary_cubit.dart';
 import 'package:splitmitra/features/notifications/bloc/notification_bloc.dart';
 import 'package:splitmitra/features/notifications/bloc/notification_event.dart';
 import 'package:splitmitra/features/notifications/bloc/notification_state.dart';
+import 'package:splitmitra/features/profile/repository/account_data_repository.dart';
 import 'package:splitmitra/features/profile/repository/profile_repository.dart';
 import 'package:splitmitra/widgets/empty_state.dart';
 import 'package:splitmitra/widgets/loading_shimmer.dart';
@@ -53,6 +55,12 @@ class _HomeViewState extends State<_HomeView> {
       context.read<GroupBloc>().add(GroupsSubscriptionRequested(userId));
       getIt<NotificationBloc>().add(NotificationsSubscriptionRequested(userId));
     }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (userId != null) {
+        ConsentDialog.showIfNeeded(context, userId);
+        getIt<AccountDataRepository>().purgeOldNotifications(userId);
+      }
+    });
   }
 
   @override

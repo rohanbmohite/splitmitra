@@ -38,7 +38,6 @@ class AppRoutes {
 
   static const String profileName = 'profile';
   static const String settingsName = 'settings';
-  static const String aboutUsName = 'aboutUs';
   static const String notificationsName = 'notifications';
 
   // ---------- Helper methods for building dynamic paths ----------

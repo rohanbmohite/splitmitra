@@ -5,7 +5,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:go_router/go_router.dart';
+import 'package:splitmitra/core/constants/legal_links.dart';
 import 'package:splitmitra/core/di/service_locator.dart';
+import 'package:splitmitra/core/privacy/consent_service.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:splitmitra/core/router/app_routes.dart';
 import 'package:splitmitra/core/theme/app_theme.dart';
 import 'package:splitmitra/features/auth/bloc/auth_bloc.dart';
@@ -44,6 +47,10 @@ class _SignupViewState extends State<_SignupView> {
       body: BlocConsumer<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state.status == AuthStatus.authenticated) {
+            final uid = state.user?.uid;
+            if (uid != null) {
+              getIt<ConsentService>().commitPendingConsent(uid);
+            }
             context.goNamed(AppRoutes.homeName);
           } else if (state.status == AuthStatus.error) {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -191,11 +198,55 @@ class _SignupViewState extends State<_SignupView> {
                           ),
                           validator: FormBuilderValidators.compose([
                             FormBuilderValidators.required(),
-                            FormBuilderValidators.minLength(6),
+                            FormBuilderValidators.minLength(8),
                           ]),
                         ).animate().fadeIn(delay: 350.ms, duration: 350.ms),
 
-                        const SizedBox(height: 32),
+                        const SizedBox(height: 20),
+
+                        // ---------- Consent (age + privacy policy) ----------
+                        FormBuilderCheckbox(
+                          name: 'ageConsent',
+                          initialValue: false,
+                          title: Text('consent_age_policy'.tr()),
+                          decoration: const InputDecoration(
+                            border: InputBorder.none,
+                            filled: false,
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                          validator: FormBuilderValidators.equal(
+                            true,
+                            errorText: 'consent_required'.tr(),
+                          ),
+                        ),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton(
+                            onPressed: () => launchUrl(
+                              Uri.parse(LegalLinks.privacyPolicyUrl),
+                              mode: LaunchMode.externalApplication,
+                            ),
+                            child: Text('read_privacy_policy'.tr()),
+                          ),
+                        ),
+
+                        // ---------- Optional analytics consent (off by default) ----------
+                        FormBuilderSwitch(
+                          name: 'analyticsConsent',
+                          initialValue: false,
+                          title: Text('consent_analytics_title'.tr()),
+                          decoration: const InputDecoration(
+                            border: InputBorder.none,
+                            filled: false,
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                        ),
+                        Text(
+                          'consent_analytics_hint'.tr(),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+
+                        const SizedBox(height: 28),
 
                         ElevatedButton(
                           onPressed: isLoading ? null : () => _submit(context),
@@ -210,6 +261,24 @@ class _SignupViewState extends State<_SignupView> {
                                 )
                               : Text('sign_up'.tr()),
                         ).animate().fadeIn(delay: 400.ms, duration: 350.ms),
+
+                        const SizedBox(height: 16),
+
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              'Already have an account?',
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                            TextButton(
+                              onPressed: () {
+                                context.goNamed(AppRoutes.loginName);
+                              },
+                              child: const Text('Login'),
+                            ),
+                          ],
+                        ),
 
                         const SizedBox(height: 24),
                       ],
@@ -227,6 +296,10 @@ class _SignupViewState extends State<_SignupView> {
   void _submit(BuildContext context) {
     if (_formKey.currentState?.saveAndValidate() ?? false) {
       final values = _formKey.currentState!.value;
+
+      getIt<ConsentService>().stagePendingConsent(
+        analytics: values['analyticsConsent'] == true,
+      );
 
       context.read<AuthBloc>().add(
         AuthSignUpRequested(

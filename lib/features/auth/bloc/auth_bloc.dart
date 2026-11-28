@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:splitmitra/core/di/service_locator.dart';
+import 'package:splitmitra/core/privacy/consent_service.dart';
 import 'package:splitmitra/features/auth/bloc/auth_event.dart';
 import 'package:splitmitra/features/auth/bloc/auth_state.dart';
 import 'package:splitmitra/features/auth/repository/auth_repository.dart';
@@ -45,7 +46,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       );
       emit(state.copyWith(status: AuthStatus.authenticated, user: user));
       getIt<AnalyticsService>().logSignUp();
-      getIt<AnalyticsService>().setUserId(user?.uid);
     } catch (e) {
       emit(
         state.copyWith(
@@ -71,7 +71,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       }
       emit(state.copyWith(status: AuthStatus.authenticated, user: user));
       getIt<AnalyticsService>().logLogin();
-      getIt<AnalyticsService>().setUserId(user?.uid);
+      getIt<ConsentService>().syncIdentity(user?.uid);
     } catch (e) {
       emit(
         state.copyWith(
@@ -92,7 +92,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
     await _authRepository.logout();
     getIt<AnalyticsService>().logLogout();
-    getIt<AnalyticsService>().setUserId(null);
+    getIt<ConsentService>().clearIdentity();
     emit(state.copyWith(status: AuthStatus.unauthenticated, user: null));
   }
 

@@ -31,6 +31,7 @@ class AddExpenseFormState extends Equatable {
     Map<String, double>? customSplits,
     bool? isSubmitting,
     String? errorMessage,
+    bool clearErrorMessage = false,
     bool? isRecurring,
     String? recurrenceFrequency,
   }) {
@@ -41,7 +42,9 @@ class AddExpenseFormState extends Equatable {
       splitType: splitType ?? this.splitType,
       customSplits: customSplits ?? this.customSplits,
       isSubmitting: isSubmitting ?? this.isSubmitting,
-      errorMessage: errorMessage ?? this.errorMessage,
+      errorMessage: clearErrorMessage
+          ? null
+          : (errorMessage ?? this.errorMessage),
       isRecurring: isRecurring ?? this.isRecurring,
       recurrenceFrequency: recurrenceFrequency ?? this.recurrenceFrequency,
     );

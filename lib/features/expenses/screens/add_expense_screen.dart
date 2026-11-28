@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
@@ -73,9 +74,11 @@ class _AddExpenseViewState extends State<_AddExpenseView> {
       orElse: () => {'name': 'Unknown'},
     );
 
-    return (member['name'] as String?)?.isNotEmpty == true
-        ? member['name']
-        : (member['email'] ?? 'Unknown');
+    final name = member['name']?.toString().trim() ?? '';
+    if (name.isNotEmpty) return name;
+
+    final email = member['email']?.toString().trim() ?? '';
+    return email.isNotEmpty ? email : 'Unknown';
   }
 
   String _initialFor(String uid) {
@@ -146,9 +149,14 @@ class _AddExpenseViewState extends State<_AddExpenseView> {
                                 hintText: 'enter_description'.tr(),
                                 prefixIcon: const Icon(Icons.notes_rounded),
                               ),
-                              validator: FormBuilderValidators.compose([
-                                FormBuilderValidators.required(),
-                              ]),
+                              validator: (value) {
+                                if (value == null || value.trim().isEmpty) {
+                                  return FormBuilderValidators.required()(
+                                    value,
+                                  );
+                                }
+                                return null;
+                              },
                             ),
                             const SizedBox(height: 16),
                             FormBuilderTextField(
@@ -164,6 +172,22 @@ class _AddExpenseViewState extends State<_AddExpenseView> {
                                   const TextInputType.numberWithOptions(
                                     decimal: true,
                                   ),
+                              inputFormatters: [
+                                TextInputFormatter.withFunction((
+                                  oldValue,
+                                  newValue,
+                                ) {
+                                  final valid = RegExp(
+                                    r'^\d*\.?\d{0,2}$',
+                                  ).hasMatch(newValue.text);
+                                  return valid ? newValue : oldValue;
+                                }),
+                              ],
+                              onChanged: (_) {
+                                // Keep the custom split's remaining amount in sync
+                                // while the total expense amount is edited.
+                                if (mounted) setState(() {});
+                              },
                               validator: FormBuilderValidators.compose([
                                 FormBuilderValidators.required(),
                                 FormBuilderValidators.numeric(),
@@ -701,8 +725,11 @@ class _AddExpenseViewState extends State<_AddExpenseView> {
     if (!(_formKey.currentState?.saveAndValidate() ?? false)) return;
 
     final values = _formKey.currentState!.value;
-    final description = values['description'] as String;
-    final amount = double.parse(values['amount'].toString());
+    final description = (values['description'] as String).trim();
+    final amount = double.tryParse(values['amount'].toString());
+
+    // Validators should prevent this, but guard against unexpected form values.
+    if (amount == null || !amount.isFinite || amount <= 0) return;
 
     final currentUser = getIt<AuthBloc>().state.user;
     final actorName = currentUser?.displayName ?? 'Someone';

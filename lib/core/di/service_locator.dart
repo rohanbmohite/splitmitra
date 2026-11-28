@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get_it/get_it.dart';
+import 'package:splitmitra/core/privacy/consent_service.dart';
 import 'package:splitmitra/core/security/biometric_service.dart';
 import 'package:splitmitra/core/theme/theme_cubit.dart';
 import 'package:splitmitra/core/utils/app_info_service.dart';
@@ -20,6 +20,7 @@ import 'package:splitmitra/features/insights/cubit/insights_cubit.dart';
 import 'package:splitmitra/features/notifications/bloc/notification_bloc.dart';
 import 'package:splitmitra/features/notifications/repository/notification_repository.dart';
 import 'package:splitmitra/features/profile/cubit/settings_cubit.dart';
+import 'package:splitmitra/features/profile/repository/account_data_repository.dart';
 import 'package:splitmitra/features/profile/repository/profile_repository.dart';
 import 'package:splitmitra/services/analytics_service.dart';
 
@@ -30,9 +31,6 @@ Future<void> setupServiceLocator() async {
   getIt.registerLazySingleton<FirebaseFirestore>(
     () => FirebaseFirestore.instance,
   );
-  getIt.registerLazySingleton<FirebaseMessaging>(
-    () => FirebaseMessaging.instance,
-  );
 
   // Cubits/Blocs
   getIt.registerLazySingleton<ThemeCubit>(() => ThemeCubit());
@@ -41,7 +39,7 @@ Future<void> setupServiceLocator() async {
   getIt.registerLazySingleton<AuthRepository>(
     () => AuthRepository(
       firebaseAuth: getIt<FirebaseAuth>(),
-      firebaseFirestore: getIt<FirebaseFirestore>(),
+      firestore: getIt<FirebaseFirestore>(),
     ),
   );
 
@@ -104,7 +102,10 @@ Future<void> setupServiceLocator() async {
   getIt.registerLazySingleton<BiometricService>(() => BiometricService());
 
   getIt.registerFactory<SettingsCubit>(
-    () => SettingsCubit(biometricService: getIt<BiometricService>()),
+    () => SettingsCubit(
+      biometricService: getIt<BiometricService>(),
+      consentService: getIt<ConsentService>(),
+    ),
   );
 
   getIt.registerLazySingleton<ConnectivityCubit>(() => ConnectivityCubit());
@@ -116,4 +117,10 @@ Future<void> setupServiceLocator() async {
   getIt.registerLazySingleton<AppInfoService>(() => AppInfoService());
 
   getIt.registerLazySingleton<AnalyticsService>(() => AnalyticsService());
+
+  getIt.registerLazySingleton<ConsentService>(() => ConsentService());
+
+  getIt.registerLazySingleton<AccountDataRepository>(
+    () => AccountDataRepository(firestore: getIt<FirebaseFirestore>()),
+  );
 }

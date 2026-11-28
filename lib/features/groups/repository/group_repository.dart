@@ -86,12 +86,13 @@ class GroupRepository {
     List<String> memberIds,
   ) async {
     if (memberIds.isEmpty) return [];
-    final snapshot = await _firestore
-        .collection('users')
-        .where(FieldPath.documentId, whereIn: memberIds)
-        .get();
-
-    return snapshot.docs.map((doc) => {'uid': doc.id, ...doc.data()}).toList();
+    final docs = await Future.wait(
+      memberIds.map((id) => _firestore.collection('users').doc(id).get()),
+    );
+    return docs
+        .where((d) => d.exists)
+        .map((d) => {'uid': d.id, ...d.data()!})
+        .toList();
   }
 
   Future<void> leaveGroup(String groupId, String userId) async {

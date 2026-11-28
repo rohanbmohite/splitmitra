@@ -183,10 +183,9 @@ class _LoginViewState extends State<_LoginView> {
                               },
                             ),
                           ),
-                          validator: FormBuilderValidators.compose([
-                            FormBuilderValidators.required(),
-                            FormBuilderValidators.minLength(6),
-                          ]),
+                          // Login must not enforce a minimum length: accounts created
+                          // earlier may have shorter passwords. Length is enforced at signup.
+                          validator: FormBuilderValidators.required(),
                         ).animate().fadeIn(delay: 350.ms, duration: 350.ms),
 
                         const SizedBox(height: 8),

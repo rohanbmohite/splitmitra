@@ -20,9 +20,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   String? _errorMessage;
 
   Future<void> _submit() async {
-    if (!(_formKey.currentState?.saveAndValidate() ?? false)) return;
+    if (!(_formKey.currentState?.saveAndValidate() ?? false)) {
+      return;
+    }
 
-    final email = _formKey.currentState!.value['email'] as String;
+    final email = (_formKey.currentState!.value['email'] as String).trim();
 
     setState(() {
       _isLoading = true;
@@ -30,16 +32,25 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     });
 
     try {
-      await getIt<AuthRepository>().sendPasswordResetEmail(email: email);
+      await getIt<AuthRepository>().sendPasswordResetEmail(email);
+
+      if (!mounted) return;
+
       setState(() {
-        _isLoading = false;
         _emailSent = true;
       });
     } catch (e) {
+      if (!mounted) return;
+
       setState(() {
-        _isLoading = false;
         _errorMessage = 'reset_email_error'.tr();
       });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
   }
 
@@ -58,7 +69,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     );
   }
 
-  _buildSuccessView(BuildContext context) {
+  Widget _buildFormView(BuildContext context) {
     return FormBuilder(
       key: _formKey,
       child: Column(
@@ -78,10 +89,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               errorText: _errorMessage,
             ),
             keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.done,
             validator: FormBuilderValidators.compose([
               FormBuilderValidators.required(),
               FormBuilderValidators.email(),
             ]),
+            onSubmitted: (_) => _submit(),
           ),
           const SizedBox(height: 24),
           ElevatedButton(
@@ -102,9 +115,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     );
   }
 
-  _buildFormView(BuildContext context) {
+  Widget _buildSuccessView(BuildContext context) {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Icon(
           Icons.mark_email_read_outlined,

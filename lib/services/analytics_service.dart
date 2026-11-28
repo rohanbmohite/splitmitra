@@ -33,7 +33,7 @@ class AnalyticsService {
     parameters: {
       'category': category,
       'split_type': splitType,
-      'is_recurring': isRecurring,
+      'is_recurring': isRecurring ? 1 : 0,
     },
   );
 

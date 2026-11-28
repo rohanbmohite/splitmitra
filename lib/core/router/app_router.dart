@@ -15,7 +15,6 @@ import 'package:splitmitra/features/home/screens/home_screen.dart';
 import 'package:splitmitra/features/insights/screens/insights_screen.dart';
 import 'package:splitmitra/features/notifications/screens/notifications_screen.dart';
 import 'package:splitmitra/features/onboarding/screens/splash_screen.dart';
-import 'package:splitmitra/features/profile/screens/about_us_screen.dart';
 import 'package:splitmitra/features/profile/screens/profile_screen.dart';
 import 'package:splitmitra/features/profile/screens/settings_screen.dart';
 import 'package:splitmitra/services/analytics_service.dart';
@@ -191,16 +190,6 @@ class AppRouter {
           context: context,
           state: state,
           child: const ForgotPasswordScreen(),
-        ),
-      ),
-
-      GoRoute(
-        path: AppRoutes.aboutUs,
-        name: AppRoutes.aboutUsName,
-        pageBuilder: (context, state) => buildPageWithTransition(
-          context: context,
-          state: state,
-          child: const AboutUsScreen(),
         ),
       ),
     ],

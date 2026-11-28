@@ -92,11 +92,6 @@ class ProfileScreen extends StatelessWidget {
                 onTap: () => context.pushNamed(AppRoutes.settingsName),
               ),
               _SettingsTile(
-                icon: Icons.info_outline_rounded,
-                title: 'about_us'.tr(),
-                onTap: () => context.pushNamed(AppRoutes.aboutUsName),
-              ),
-              _SettingsTile(
                 icon: Icons.star_outline_rounded,
                 title: 'rate_us'.tr(),
                 onTap: _launchPlayStoreReview,
