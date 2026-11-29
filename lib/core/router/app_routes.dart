@@ -4,6 +4,7 @@ class AppRoutes {
   static const String login = '/login';
   static const String signup = '/signup';
   static const String forgotPassword = '/forgot-password';
+  static const String emailVerification = '/email-verification';
   static const String onboarding = '/onboarding';
 
   static const String home = '/home';
@@ -20,11 +21,12 @@ class AppRoutes {
   static const String aboutUs = '/about-us';
   static const String notifications = '/notifications';
 
-  // ---------- Route Names (used for context.goNamed()) ----------
+  // Route names
   static const String splashName = 'splash';
   static const String loginName = 'login';
   static const String signupName = 'signup';
   static const String forgotPasswordName = 'forgotPassword';
+  static const String emailVerificationName = 'emailVerification';
   static const String onboardingName = 'onboarding';
 
   static const String homeName = 'home';
@@ -40,7 +42,7 @@ class AppRoutes {
   static const String settingsName = 'settings';
   static const String notificationsName = 'notifications';
 
-  // ---------- Helper methods for building dynamic paths ----------
+  // Helper methods
   static String groupDetailPath(String groupId) => '/groups/$groupId';
 
   static String addExpensePath(String groupId) =>

@@ -48,10 +48,14 @@ class _SignupViewState extends State<_SignupView> {
         listener: (context, state) {
           if (state.status == AuthStatus.authenticated) {
             final uid = state.user?.uid;
+
             if (uid != null) {
               getIt<ConsentService>().commitPendingConsent(uid);
             }
+
             context.goNamed(AppRoutes.homeName);
+          } else if (state.status == AuthStatus.emailVerificationRequired) {
+            context.goNamed(AppRoutes.emailVerificationName);
           } else if (state.status == AuthStatus.error) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(

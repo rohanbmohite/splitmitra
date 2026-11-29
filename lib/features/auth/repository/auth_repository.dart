@@ -13,7 +13,6 @@ class AuthRepository {
   }) : _firebaseAuth = firebaseAuth,
        _firebaseFirestore = firestore;
 
-  /// Emits the current user whenever auth state changes (login/logout)
   Stream<User?> get authStateChanges => _firebaseAuth.authStateChanges();
 
   User? get currentUser => _firebaseAuth.currentUser;
@@ -28,7 +27,7 @@ class AuthRepository {
     required String password,
   }) async {
     final credential = await _firebaseAuth.createUserWithEmailAndPassword(
-      email: email,
+      email: email.trim(),
       password: password,
     );
 
@@ -38,7 +37,6 @@ class AuthRepository {
       await _firebaseFirestore.collection('users').doc(user.uid).set({
         'uid': user.uid,
         'name': name,
-        // Stored in lowercase so "add member by email" always matches.
         'email': email.trim().toLowerCase(),
         'avatarId': 'avatar1',
         'createdAt': FieldValue.serverTimestamp(),
@@ -46,12 +44,15 @@ class AuthRepository {
 
       await user.updateDisplayName(name);
 
-      // NEW: ask the user to verify their email. A failure here must
-      // never break signup, so it is ignored.
+      // Send the initial verification email.
+      // If sending fails, the user can retry from the verification screen.
       try {
         await user.sendEmailVerification();
-      } catch (_) {}
+      } on FirebaseAuthException {
+        // Do not treat account creation as failed.
+      }
     }
+
     return user;
   }
 
@@ -61,9 +62,10 @@ class AuthRepository {
 
   Future<User?> login({required String email, required String password}) async {
     final credential = await _firebaseAuth.signInWithEmailAndPassword(
-      email: email,
+      email: email.trim(),
       password: password,
     );
+
     return credential.user;
   }
 
@@ -72,15 +74,43 @@ class AuthRepository {
   }
 
   Future<void> sendPasswordResetEmail(String email) async {
-    await _firebaseAuth.sendPasswordResetEmail(email: email);
+    await _firebaseAuth.sendPasswordResetEmail(email: email.trim());
+  }
+
+  // ------------------------------------------------------------------
+  // Email verification
+  // ------------------------------------------------------------------
+
+  /// Reloads the Firebase user and returns the latest user instance.
+  Future<User?> reloadCurrentUser() async {
+    final user = _firebaseAuth.currentUser;
+
+    if (user == null) return null;
+
+    await user.reload();
+
+    return _firebaseAuth.currentUser;
+  }
+
+  /// Sends another verification email to the current user.
+  Future<void> sendEmailVerification() async {
+    final user = _firebaseAuth.currentUser;
+
+    if (user == null) {
+      throw Exception('No user is currently signed in.');
+    }
+
+    if (user.emailVerified) {
+      return;
+    }
+
+    await user.sendEmailVerification();
   }
 
   // ------------------------------------------------------------------
   // Profile safety net
   // ------------------------------------------------------------------
 
-  /// Ensures a Firestore profile exists for the signed-in user.
-  /// Creates it if a partial signup left the account without one.
   Future<void> ensureUserProfileExists(User user) async {
     final docRef = _firebaseFirestore.collection('users').doc(user.uid);
     final doc = await docRef.get();
@@ -97,23 +127,13 @@ class AuthRepository {
   }
 
   // ------------------------------------------------------------------
-  // NEW: email verification
-  // ------------------------------------------------------------------
-
-  Future<void> sendEmailVerification() async {
-    final user = _firebaseAuth.currentUser;
-    if (user != null && !user.emailVerified) {
-      await user.sendEmailVerification();
-    }
-  }
-
-  // ------------------------------------------------------------------
   // Account deletion
   // ------------------------------------------------------------------
 
   /// Firebase requires a recent login before deleting an account.
   Future<void> reauthenticate(String password) async {
     final user = _firebaseAuth.currentUser;
+
     if (user == null || user.email == null) {
       throw Exception('No user logged in');
     }
@@ -122,21 +142,18 @@ class AuthRepository {
       email: user.email!,
       password: password,
     );
+
     await user.reauthenticateWithCredential(credential);
   }
 
-  /// CHANGED: deletes ALL data tied to the user, then the Auth account.
-  /// (Before, it only removed the profile and left notifications, groups
-  /// and other traces behind.)
+  /// Deletes all data tied to the user, then the Auth account.
   Future<void> deleteAccount() async {
     final user = _firebaseAuth.currentUser;
+
     if (user == null) return;
 
-    // 1. Remove all Firestore data for this user. This needs the live
-    //    session, so it must run before the Auth account is deleted.
     await getIt<AccountDataRepository>().deleteAllUserData(user.uid);
 
-    // 2. Delete the sign-in account itself.
     await user.delete();
   }
 }

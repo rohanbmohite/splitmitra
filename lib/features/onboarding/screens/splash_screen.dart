@@ -46,13 +46,17 @@ class _SplashViewState extends State<_SplashView> {
   }
 
   void _navigateIfReady() {
-    if (_minimumTimeElapsed && _pendingState != null) {
-      final state = _pendingState!;
-      if (state.status == AuthStatus.authenticated) {
-        context.goNamed(AppRoutes.homeName);
-      } else if (state.status == AuthStatus.unauthenticated) {
-        context.goNamed(AppRoutes.loginName);
-      }
+    if (!_minimumTimeElapsed || _pendingState == null) return;
+
+    final state = _pendingState!;
+
+    if (state.status == AuthStatus.authenticated) {
+      context.goNamed(AppRoutes.homeName);
+    } else if (state.status == AuthStatus.emailVerificationRequired) {
+      context.goNamed(AppRoutes.emailVerificationName);
+    } else if (state.status == AuthStatus.unauthenticated ||
+        state.status == AuthStatus.error) {
+      context.goNamed(AppRoutes.loginName);
     }
   }
 

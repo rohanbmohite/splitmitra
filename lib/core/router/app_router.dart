@@ -4,7 +4,9 @@ import 'package:splitmitra/core/di/service_locator.dart';
 import 'package:splitmitra/core/router/app_routes.dart';
 import 'package:splitmitra/core/router/route_transitions.dart';
 import 'package:splitmitra/features/auth/bloc/auth_bloc.dart';
+import 'package:splitmitra/features/auth/bloc/auth_event.dart';
 import 'package:splitmitra/features/auth/bloc/auth_state.dart';
+import 'package:splitmitra/features/auth/screens/email_verification_screen.dart';
 import 'package:splitmitra/features/auth/screens/forgot_password_screen.dart';
 import 'package:splitmitra/features/auth/screens/login_screen.dart';
 import 'package:splitmitra/features/auth/screens/signup_screen.dart';
@@ -33,28 +35,55 @@ class AppRouter {
     refreshListenable: GoRouterRefreshStream(getIt<AuthBloc>().stream),
     redirect: (context, state) {
       final authState = getIt<AuthBloc>().state;
-      final isAuthenticated = authState.status == AuthStatus.authenticated;
-      final isGoingToSplash = state.matchedLocation == AppRoutes.splash;
-      final isGoingToPublicAuthRoute =
-          state.matchedLocation == AppRoutes.login ||
-          state.matchedLocation == AppRoutes.signup ||
-          state.matchedLocation == AppRoutes.forgotPassword;
+      final location = state.matchedLocation;
 
-      // Let splash screen handle its own initial routing logic
+      final isAuthenticated = authState.status == AuthStatus.authenticated;
+
+      final needsVerification =
+          authState.status == AuthStatus.emailVerificationRequired;
+
+      final isGoingToSplash = location == AppRoutes.splash;
+
+      final isGoingToVerification = location == AppRoutes.emailVerification;
+
+      final isGoingToPublicAuthRoute =
+          location == AppRoutes.login ||
+          location == AppRoutes.signup ||
+          location == AppRoutes.forgotPassword;
+
       if (isGoingToSplash) return null;
 
-      // Logged in but trying to visit login/signup → send to home
-      if (isAuthenticated && isGoingToPublicAuthRoute) return AppRoutes.home;
-
-      // Not logged in and trying to visit a protected route → send to login
-      if (!isAuthenticated &&
-          authState.status != AuthStatus.initial &&
-          authState.status != AuthStatus.loading &&
-          !isGoingToPublicAuthRoute) {
-        return AppRoutes.login;
+      // Wait while Firebase authentication is being checked.
+      if (authState.status == AuthStatus.initial ||
+          authState.status == AuthStatus.loading) {
+        return null;
       }
 
-      return null; // no redirect needed
+      // Unverified users must stay on the verification screen.
+      if (needsVerification) {
+        if (!isGoingToVerification) {
+          return AppRoutes.emailVerification;
+        }
+        return null;
+      }
+
+      // Verified users should not visit auth or verification pages.
+      if (isAuthenticated) {
+        if (isGoingToPublicAuthRoute || isGoingToVerification) {
+          return AppRoutes.home;
+        }
+        return null;
+      }
+
+      // Unauthenticated users cannot access protected routes.
+      if (authState.status == AuthStatus.unauthenticated ||
+          authState.status == AuthStatus.error) {
+        if (!isGoingToPublicAuthRoute) {
+          return AppRoutes.login;
+        }
+      }
+
+      return null;
     },
     routes: [
       GoRoute(
@@ -82,6 +111,15 @@ class AppRouter {
           context: context,
           state: state,
           child: const SignupScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.emailVerification,
+        name: AppRoutes.emailVerificationName,
+        pageBuilder: (context, state) => buildPageWithTransition(
+          context: context,
+          state: state,
+          child: const EmailVerificationScreen(),
         ),
       ),
       GoRoute(
@@ -209,7 +247,7 @@ class _PlaceholderScreen extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: () {
-              // Navigate back to the login screen
+              getIt<AuthBloc>().add(const AuthLogoutRequested());
             },
           ),
         ],
@@ -219,8 +257,7 @@ class _PlaceholderScreen extends StatelessWidget {
   }
 }
 
-/// Bridges a Bloc's Stream<State> into a Listenable,
-/// which is what GoRouter's refreshListenable requires.
+/// Bridges a Bloc stream into a Listenable for GoRouter.
 class GoRouterRefreshStream extends ChangeNotifier {
   late final Stream<dynamic> _stream;
 
