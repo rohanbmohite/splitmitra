@@ -154,5 +154,6 @@
   "accept_continue": "Accept and continue",
   "decline_logout": "Decline and log out",
   "deleted_user": "Deleted user",
-  "deletion_failed": "Couldn't delete your account. Please try again."
+  "deletion_failed": "Couldn't delete your account. Please try again.",
+  "recurring_expense": "Recurring Expense"
 }
