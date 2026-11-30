@@ -53,8 +53,11 @@ class AnalyticsService {
       _analytics.logEvent(name: 'theme_changed', parameters: {'mode': mode});
   Future<void> logLanguageChanged({required String language}) => _analytics
       .logEvent(name: 'language_changed', parameters: {'language': language});
-  Future<void> logBiometricToggled({required bool enabled}) => _analytics
-      .logEvent(name: 'biometric_toggled', parameters: {'enabled': enabled});
+  Future<void> logBiometricToggled({required bool enabled}) =>
+      _analytics.logEvent(
+        name: 'biometric_toggled',
+        parameters: {'enabled': enabled.toString()},
+      );
 
   //  App lifecycle
   Future<void> logAppRated() => _analytics.logEvent(name: 'app_rated');
