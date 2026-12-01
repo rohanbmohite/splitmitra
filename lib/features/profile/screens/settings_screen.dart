@@ -126,12 +126,24 @@ class _SettingsView extends StatelessWidget {
                 }
                 return SwitchListTile(
                   value: state.biometricEnabled,
-                  onChanged: (value) {
-                    context.read<SettingsCubit>().toggleBiometric(value);
-                    getIt<AnalyticsService>().logBiometricToggled(
-                      enabled: value,
-                    );
-                  },
+                  onChanged: state.biometricLoading
+                      ? null
+                      : (value) async {
+                          await context.read<SettingsCubit>().toggleBiometric(
+                            value,
+                          );
+
+                          final currentState = context
+                              .read<SettingsCubit>()
+                              .state;
+
+                          // Log only if the requested setting was actually applied.
+                          if (currentState.biometricEnabled == value) {
+                            getIt<AnalyticsService>().logBiometricToggled(
+                              enabled: value,
+                            );
+                          }
+                        },
                   title: Text('enable_biometric'.tr()),
                   subtitle: Text('biometric_hint'.tr()),
                   contentPadding: EdgeInsets.zero,

@@ -14,13 +14,15 @@ class BiometricGuard {
 
     if (!isEnabled) return true;
 
-    // Prevent multiple biometric prompts at the same time.
-    if (_isAuthenticating) return false;
+    if (_isAuthenticating || BiometricService.isAuthenticationInProgress) {
+      return false;
+    }
 
     _isAuthenticating = true;
 
     try {
-      return await biometricService.authenticate(
+      // Only enrolled biometrics can authenticate.
+      return await biometricService.authenticateBiometric(
         reason: reason ?? 'Authenticate to continue',
       );
     } finally {

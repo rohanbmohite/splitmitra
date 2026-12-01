@@ -7,27 +7,36 @@ class BiometricService {
 
   static const String _biometricEnabledKey = 'biometric_enabled';
 
-  // Prevent overlapping native authentication prompts.
+  // Prevent overlapping authentication prompts.
   static bool _authenticationInProgress = false;
 
   static bool get isAuthenticationInProgress => _authenticationInProgress;
 
-  Future<bool> isDeviceSupported() async {
+  /// Checks whether biometric hardware is supported
+  /// AND the user has enrolled at least one biometric.
+  Future<bool> isBiometricAvailable() async {
     try {
       final canCheck = await _localAuth.canCheckBiometrics;
-      final isSupported = await _localAuth.isDeviceSupported();
+      final isDeviceSupported = await _localAuth.isDeviceSupported();
 
-      return canCheck && isSupported;
+      if (!canCheck || !isDeviceSupported) {
+        return false;
+      }
+
+      final availableBiometrics = await _localAuth.getAvailableBiometrics();
+
+      return availableBiometrics.isNotEmpty;
     } catch (_) {
       return false;
     }
   }
 
-  Future<bool> authenticate({
+  /// Authentication specifically using biometrics.
+  ///
+  /// Device PIN/pattern/password must NOT be accepted.
+  Future<bool> authenticateBiometric({
     String reason = 'Please authenticate to continue',
   }) async {
-    // If another authentication is already active,
-    // don't launch another native prompt.
     if (_authenticationInProgress) {
       return false;
     }
@@ -35,10 +44,16 @@ class BiometricService {
     _authenticationInProgress = true;
 
     try {
+      final isAvailable = await isBiometricAvailable();
+
+      if (!isAvailable) {
+        return false;
+      }
+
       return await _localAuth.authenticate(
         localizedReason: reason,
         options: const AuthenticationOptions(
-          biometricOnly: false,
+          biometricOnly: true,
           stickyAuth: true,
         ),
       );
