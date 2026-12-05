@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:go_router/go_router.dart';
+import 'package:splitmitra/widgets/ui_kit.dart';
 import 'package:splitmitra/core/constants/group_icons.dart';
 import 'package:splitmitra/core/di/service_locator.dart';
 import 'package:splitmitra/core/router/app_routes.dart';
@@ -56,9 +57,8 @@ class _CreateGroupViewState extends State<_CreateGroupView> {
 
     return Scaffold(
       appBar: AppBar(
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        titleSpacing: 20,
+        centerTitle: false,
+        titleSpacing: 4,
         title: Text(
           'create_group'.tr(),
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
@@ -107,51 +107,44 @@ class _CreateGroupViewState extends State<_CreateGroupView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Container(
-                                width: double.infinity,
-                                padding: const EdgeInsets.fromLTRB(
-                                  18,
-                                  18,
-                                  18,
-                                  16,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: colorScheme.primary.withValues(
-                                    alpha: 0.08,
-                                  ),
-                                  borderRadius: BorderRadius.circular(22),
-                                  border: Border.all(
-                                    color: colorScheme.primary.withValues(
-                                      alpha: 0.10,
-                                    ),
-                                  ),
-                                ),
-                                child: Row(
+                          BlocBuilder<
+                                CreateGroupFormCubit,
+                                CreateGroupFormState
+                              >(
+                                buildWhen: (p, c) =>
+                                    p.selectedEmoji != c.selectedEmoji,
+                                builder: (context, formState) => Row(
                                   children: [
-                                    Container(
-                                      width: 48,
-                                      height: 48,
-                                      decoration: BoxDecoration(
-                                        color: colorScheme.primary.withValues(
-                                          alpha: 0.14,
-                                        ),
-                                        shape: BoxShape.circle,
+                                    AnimatedSwitcher(
+                                      duration: const Duration(
+                                        milliseconds: 220,
                                       ),
-                                      child: Icon(
-                                        Icons.groups_rounded,
-                                        color: colorScheme.primary,
-                                        size: 25,
+                                      transitionBuilder: (child, anim) =>
+                                          ScaleTransition(
+                                            scale: anim,
+                                            child: child,
+                                          ),
+                                      child: SoftIcon(
+                                        key: ValueKey(formState.selectedEmoji),
+                                        size: 72,
+                                        radius: 22,
+                                        child: Text(
+                                          formState.selectedEmoji,
+                                          style: const TextStyle(fontSize: 36),
+                                        ),
                                       ),
                                     ),
-                                    const SizedBox(width: 13),
+                                    const SizedBox(width: 16),
                                     Expanded(
                                       child: Text(
-                                        'create_group'.tr(),
+                                        'create_group_hint'.tr(),
                                         style: Theme.of(context)
                                             .textTheme
-                                            .titleMedium
+                                            .bodyMedium
                                             ?.copyWith(
-                                              fontWeight: FontWeight.w800,
+                                              color:
+                                                  colorScheme.onSurfaceVariant,
+                                              height: 1.4,
                                             ),
                                       ),
                                     ),
@@ -159,13 +152,7 @@ class _CreateGroupViewState extends State<_CreateGroupView> {
                                 ),
                               )
                               .animate()
-                              .fadeIn(duration: 450.ms, curve: Curves.easeOut)
-                              .slideY(
-                                begin: -0.06,
-                                end: 0,
-                                duration: 450.ms,
-                                curve: Curves.easeOutCubic,
-                              ),
+                              .fadeIn(duration: 400.ms, curve: Curves.easeOut),
 
                           const SizedBox(height: 24),
 

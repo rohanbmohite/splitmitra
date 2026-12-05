@@ -22,6 +22,7 @@ import 'package:splitmitra/features/profile/repository/account_data_repository.d
 import 'package:splitmitra/features/profile/repository/profile_repository.dart';
 import 'package:splitmitra/widgets/empty_state.dart';
 import 'package:splitmitra/widgets/loading_shimmer.dart';
+import 'package:splitmitra/widgets/ui_kit.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -68,7 +69,14 @@ class _HomeViewState extends State<_HomeView> {
     final user = getIt<AuthBloc>().state.user;
     final userId = user?.uid ?? '';
     final appColors = Theme.of(context).extension<AppColors>()!;
-    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    void refresh() {
+      final uid = getIt<AuthBloc>().state.user?.uid;
+      if (uid != null) {
+        context.read<GroupBloc>().add(GroupsSubscriptionRequested(uid));
+      }
+    }
 
     return BlocListener<GroupBloc, GroupState>(
       listener: (context, groupState) {
@@ -80,112 +88,6 @@ class _HomeViewState extends State<_HomeView> {
         }
       },
       child: Scaffold(
-        appBar: AppBar(
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          titleSpacing: 20,
-          title: Row(
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: colorScheme.primary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  Icons.account_balance_wallet_rounded,
-                  size: 21,
-                  color: colorScheme.primary,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Text(
-                'app_name'.tr(),
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.3,
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            BlocBuilder<NotificationBloc, NotificationState>(
-              bloc: getIt<NotificationBloc>(),
-              builder: (context, notifState) {
-                return Stack(
-                  children: [
-                    IconButton(
-                      tooltip: 'Notifications',
-                      style: IconButton.styleFrom(
-                        backgroundColor: colorScheme.surfaceContainerHighest
-                            .withValues(alpha: 0.55),
-                      ),
-                      icon: const Icon(Icons.notifications_outlined),
-                      onPressed: () =>
-                          context.pushNamed(AppRoutes.notificationsName),
-                    ),
-
-                    if (notifState.unreadCount > 0)
-                      Positioned(
-                        right: 8,
-                        top: 8,
-                        child: Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(
-                            color: appColors.negative,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Theme.of(context).scaffoldBackgroundColor,
-                              width: 1.5,
-                            ),
-                          ),
-                          constraints: const BoxConstraints(
-                            minWidth: 16,
-                            minHeight: 16,
-                          ),
-                          child: Text(
-                            '${notifState.unreadCount}',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w600,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                      ),
-                  ],
-                );
-              },
-            ),
-
-            const SizedBox(width: 4),
-            IconButton(
-              tooltip: 'Profile',
-              style: IconButton.styleFrom(
-                backgroundColor: colorScheme.surfaceContainerHighest.withValues(
-                  alpha: 0.55,
-                ),
-              ),
-              icon: const Icon(Icons.person_outline_rounded),
-              onPressed: () => context.pushNamed(AppRoutes.profileName),
-            ),
-
-            IconButton(
-              tooltip: 'Logout',
-              style: IconButton.styleFrom(
-                backgroundColor: colorScheme.surfaceContainerHighest.withValues(
-                  alpha: 0.55,
-                ),
-              ),
-              icon: const Icon(Icons.logout_rounded),
-              onPressed: () {
-                _confirmLogout(context);
-              },
-            ),
-          ],
-        ),
         body: StreamBuilder<Map<String, dynamic>?>(
           stream: getIt<ProfileRepository>().watchProfile(user?.uid ?? ''),
           builder: (context, asyncSnapshot) {
@@ -194,467 +96,145 @@ class _HomeViewState extends State<_HomeView> {
                 user?.displayName ??
                 '';
             return RefreshIndicator(
-              onRefresh: () async {
-                final userId = getIt<AuthBloc>().state.user?.uid;
-                if (userId != null) {
-                  context.read<GroupBloc>().add(
-                    GroupsSubscriptionRequested(userId),
-                  );
-                }
-              },
-              child: SingleChildScrollView(
+              onRefresh: () async => refresh(),
+              child: CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 110),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
-                          decoration: BoxDecoration(
-                            color: colorScheme.surface,
-                            borderRadius: BorderRadius.circular(22),
-                            border: Border.all(
-                              color: colorScheme.outlineVariant.withValues(
-                                alpha: 0.35,
-                              ),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 46,
-                                height: 46,
-                                decoration: BoxDecoration(
-                                  color: colorScheme.primary.withValues(
-                                    alpha: 0.12,
-                                  ),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Icon(
-                                  Icons.waving_hand_rounded,
-                                  color: colorScheme.primary,
-                                  size: 23,
-                                ),
-                              ),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'hi_user'.tr(args: [displayName]),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleLarge
-                                          ?.copyWith(
-                                            fontWeight: FontWeight.w800,
-                                            letterSpacing: -0.4,
-                                          ),
-                                    ),
-                                    const SizedBox(height: 3),
-                                    Text(
-                                      'your_groups'.tr(),
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodySmall
-                                          ?.copyWith(
-                                            color: colorScheme.onSurfaceVariant,
-                                          ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        )
-                        .animate()
-                        .fadeIn(duration: 500.ms, curve: Curves.easeOut)
-                        .slideX(
-                          begin: -0.08,
-                          end: 0,
-                          duration: 500.ms,
-                          curve: Curves.easeOutCubic,
-                        )
-                        .scale(
-                          begin: const Offset(0.97, 0.97),
-                          end: const Offset(1, 1),
-                          duration: 500.ms,
-                          curve: Curves.easeOutCubic,
-                        ),
-
-                    const SizedBox(height: 18),
-
-                    BlocBuilder<HomeSummaryCubit, HomeSummaryState>(
-                      builder: (context, summaryState) {
-                        final isPositive = summaryState.totalBalance >= 0;
-                        return Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.all(22),
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [
-                                    appColors.cardGradientStart,
-                                    appColors.cardGradientEnd,
-                                  ],
-                                ),
-                                borderRadius: BorderRadius.circular(24),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: appColors.cardGradientStart
-                                        .withValues(alpha: 0.24),
-                                    blurRadius: 28,
-                                    spreadRadius: -4,
-                                    offset: const Offset(0, 12),
-                                  ),
-                                ],
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Container(
-                                        width: 40,
-                                        height: 40,
-                                        decoration: BoxDecoration(
-                                          color: Colors.white.withValues(
-                                            alpha: 0.16,
-                                          ),
-                                          borderRadius: BorderRadius.circular(
-                                            13,
-                                          ),
-                                        ),
-                                        child: Icon(
-                                          isPositive
-                                              ? Icons.arrow_downward_rounded
-                                              : Icons.arrow_upward_rounded,
-                                          color: Colors.white,
-                                          size: 21,
-                                        ),
-                                      ),
-                                      const Spacer(),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 10,
-                                          vertical: 6,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white.withValues(
-                                            alpha: 0.12,
-                                          ),
-                                          borderRadius: BorderRadius.circular(
-                                            20,
-                                          ),
-                                        ),
-                                        child: Text(
-                                          isPositive ? 'IN' : 'OUT',
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 10,
-                                            fontWeight: FontWeight.w800,
-                                            letterSpacing: 0.8,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 18),
-                                  Text(
-                                    isPositive
-                                        ? 'you_are_owed_overall'.tr()
-                                        : 'you_owe_overall'.tr(),
-                                    style: TextStyle(
-                                      color: Colors.white.withValues(
-                                        alpha: 0.78,
-                                      ),
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 5),
-                                  summaryState.isLoading
-                                      ? const SizedBox(
-                                          height: 42,
-                                          width: 42,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2.5,
-                                            color: Colors.white,
-                                          ),
-                                        )
-                                      : FittedBox(
-                                          fit: BoxFit.scaleDown,
-                                          alignment: Alignment.centerLeft,
-                                          child: Text(
-                                            '₹${summaryState.totalBalance.abs().toStringAsFixed(2)}',
-                                            style: const TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 38,
-                                              height: 1.1,
-                                              fontWeight: FontWeight.w800,
-                                              letterSpacing: -1,
-                                            ),
-                                          ),
-                                        ),
-                                  const SizedBox(height: 10),
-                                  Row(
-                                    children: [
-                                      Icon(
-                                        summaryState.totalBalance.abs() < 0.01
-                                            ? Icons.check_circle_rounded
-                                            : Icons.groups_rounded,
-                                        color: Colors.white.withValues(
-                                          alpha: 0.82,
-                                        ),
-                                        size: 16,
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        summaryState.totalBalance.abs() < 0.01
-                                            ? 'settled_up'.tr()
-                                            : 'across_groups'.tr(),
-                                        style: TextStyle(
-                                          color: Colors.white.withValues(
-                                            alpha: 0.82,
-                                          ),
-                                          fontSize: 12.5,
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            )
-                            .animate()
-                            .fadeIn(
-                              delay: 150.ms,
-                              duration: 550.ms,
-                              curve: Curves.easeOut,
-                            )
-                            .slideY(
-                              begin: 0.08,
-                              end: 0,
-                              delay: 150.ms,
-                              duration: 550.ms,
-                              curve: Curves.easeOutCubic,
-                            )
-                            .scale(
-                              begin: const Offset(0.94, 0.94),
-                              end: const Offset(1, 1),
-                              delay: 150.ms,
-                              duration: 550.ms,
-                              curve: Curves.easeOutBack,
-                            );
-                      },
+                slivers: [
+                  SliverSafeArea(
+                    bottom: false,
+                    sliver: SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 12, 12, 0),
+                      sliver: SliverToBoxAdapter(
+                        child: _Header(
+                          displayName: displayName,
+                          onLogout: () => _confirmLogout(context),
+                        ).animate().fadeIn(duration: 400.ms),
+                      ),
                     ),
-
-                    const SizedBox(height: 32),
-
-                    Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'your_groups'.tr(),
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleLarge
-                                        ?.copyWith(
-                                          fontWeight: FontWeight.w800,
-                                          letterSpacing: -0.3,
-                                        ),
-                                  ),
-                                  const SizedBox(height: 3),
-                                  Text(
-                                    'create_group_hint'.tr(),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: Theme.of(context).textTheme.bodySmall
-                                        ?.copyWith(
-                                          color: colorScheme.onSurfaceVariant,
-                                        ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.all(9),
-                              decoration: BoxDecoration(
-                                color: colorScheme.primary.withValues(
-                                  alpha: 0.10,
-                                ),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Icon(
-                                Icons.groups_rounded,
-                                size: 19,
-                                color: colorScheme.primary,
-                              ),
-                            ),
-                          ],
-                        )
-                        .animate()
-                        .fadeIn(
-                          delay: 350.ms,
-                          duration: 450.ms,
-                          curve: Curves.easeOut,
-                        )
-                        .slideX(
-                          begin: -0.05,
-                          end: 0,
-                          delay: 350.ms,
-                          duration: 450.ms,
-                          curve: Curves.easeOutCubic,
-                        ),
-
-                    const SizedBox(height: 14),
-
-                    BlocBuilder<GroupBloc, GroupState>(
-                      builder: (context, state) {
-                        if (state.status == GroupStatus.loading ||
-                            state.status == GroupStatus.initial) {
-                          return const GroupCardShimmer();
-                        }
-
-                        if (state.status == GroupStatus.error) {
-                          return Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.all(22),
-                            decoration: BoxDecoration(
-                              color: colorScheme.errorContainer.withValues(
-                                alpha: 0.35,
-                              ),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color: appColors.negative.withValues(
-                                  alpha: 0.16,
-                                ),
-                              ),
-                            ),
-                            child: Column(
-                              children: [
-                                Container(
-                                  width: 46,
-                                  height: 46,
-                                  decoration: BoxDecoration(
-                                    color: appColors.negative.withValues(
-                                      alpha: 0.10,
-                                    ),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Icon(
-                                    Icons.error_outline_rounded,
-                                    color: appColors.negative,
-                                  ),
-                                ),
-                                const SizedBox(height: 12),
-                                Text(
-                                  'something_went_wrong'.tr(),
-                                  textAlign: TextAlign.center,
-                                  style: Theme.of(context).textTheme.titleSmall
-                                      ?.copyWith(fontWeight: FontWeight.w700),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  'create_group_hint'.tr(),
-                                  textAlign: TextAlign.center,
-                                  style: Theme.of(context).textTheme.bodySmall
-                                      ?.copyWith(
-                                        color: colorScheme.onSurfaceVariant,
-                                      ),
-                                ),
-                                const SizedBox(height: 12),
-                                TextButton.icon(
-                                  onPressed: () {
-                                    final userId =
-                                        getIt<AuthBloc>().state.user?.uid;
-                                    if (userId != null) {
-                                      context.read<GroupBloc>().add(
-                                        GroupsSubscriptionRequested(userId),
-                                      );
-                                    }
-                                  },
-                                  icon: const Icon(Icons.refresh_rounded),
-                                  label: Text('retry'.tr()),
-                                ),
-                              ],
-                            ),
-                          );
-                        }
-
-                        if (state.groups.isEmpty) {
-                          return EmptyStateWidget(
-                            title: 'no_groups_yet'.tr(),
-                            subtitle: 'create_group_hint'.tr(),
-                          );
-                        }
-                        return Column(
-                          children: List.generate(state.groups.length, (index) {
-                            final group = state.groups[index];
-                            return _GroupCard(group: group)
+                  ),
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                    sliver: SliverToBoxAdapter(
+                      child: BlocBuilder<HomeSummaryCubit, HomeSummaryState>(
+                        builder: (context, summaryState) =>
+                            _BalanceHero(summaryState: summaryState)
                                 .animate()
-                                .fadeIn(
-                                  delay: (450 + index * 90).ms,
-                                  duration: 450.ms,
-                                  curve: Curves.easeOut,
-                                )
+                                .fadeIn(delay: 100.ms, duration: 500.ms)
                                 .slideY(
-                                  begin: 0.08,
+                                  begin: 0.06,
                                   end: 0,
-                                  delay: (450 + index * 90).ms,
-                                  duration: 450.ms,
+                                  delay: 100.ms,
+                                  duration: 500.ms,
                                   curve: Curves.easeOutCubic,
-                                )
-                                .scale(
-                                  begin: const Offset(0.96, 0.96),
-                                  end: const Offset(1, 1),
-                                  delay: (450 + index * 90).ms,
-                                  duration: 450.ms,
-                                  curve: Curves.easeOutCubic,
-                                );
-                          }),
-                        );
-                      },
+                                ),
+                      ),
                     ),
-                  ],
-                ),
+                  ),
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 28, 20, 0),
+                    sliver: SliverToBoxAdapter(
+                      child: BlocBuilder<GroupBloc, GroupState>(
+                        buildWhen: (a, b) => a.groups.length != b.groups.length,
+                        builder: (context, state) => SectionHeader(
+                          title: 'your_groups'.tr(),
+                          subtitle: 'create_group_hint'.tr(),
+                          trailing: state.groups.isEmpty
+                              ? null
+                              : Pill(label: '${state.groups.length}'),
+                        ),
+                      ),
+                    ),
+                  ),
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 120),
+                    sliver: SliverToBoxAdapter(
+                      child: BlocBuilder<GroupBloc, GroupState>(
+                        builder: (context, state) {
+                          if (state.status == GroupStatus.loading ||
+                              state.status == GroupStatus.initial) {
+                            return const GroupCardShimmer();
+                          }
+
+                          if (state.status == GroupStatus.error) {
+                            return SurfaceCard(
+                              padding: const EdgeInsets.all(24),
+                              child: Column(
+                                children: [
+                                  SoftIcon(
+                                    icon: Icons.cloud_off_rounded,
+                                    color: appColors.negative,
+                                    size: 52,
+                                    radius: 26,
+                                  ),
+                                  const SizedBox(height: 14),
+                                  Text(
+                                    'something_went_wrong'.tr(),
+                                    textAlign: TextAlign.center,
+                                    style: textTheme.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 14),
+                                  FilledButton.tonalIcon(
+                                    onPressed: refresh,
+                                    icon: const Icon(Icons.refresh_rounded),
+                                    label: Text('retry'.tr()),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }
+
+                          if (state.groups.isEmpty) {
+                            return SurfaceCard(
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              child: EmptyStateWidget(
+                                title: 'no_groups_yet'.tr(),
+                                subtitle: 'create_group_hint'.tr(),
+                              ),
+                            );
+                          }
+                          return Column(
+                            children: List.generate(state.groups.length, (i) {
+                              return _GroupCard(group: state.groups[i])
+                                  .animate()
+                                  .fadeIn(
+                                    delay: (200 + i * 60).ms,
+                                    duration: 400.ms,
+                                  )
+                                  .slideY(
+                                    begin: 0.08,
+                                    end: 0,
+                                    delay: (200 + i * 60).ms,
+                                    duration: 400.ms,
+                                    curve: Curves.easeOutCubic,
+                                  );
+                            }),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ],
               ),
             );
           },
         ),
         floatingActionButton:
             FloatingActionButton.extended(
-                  elevation: 6,
                   onPressed: () {
                     context.pushNamed(AppRoutes.createGroupName);
                   },
                   icon: const Icon(Icons.add_rounded),
-                  label: Text(
-                    'new_group'.tr(),
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
+                  label: Text('new_group'.tr()),
                 )
                 .animate()
-                .fadeIn(delay: 850.ms, duration: 400.ms, curve: Curves.easeOut)
-                .slideY(
-                  begin: 0.35,
-                  end: 0,
-                  delay: 850.ms,
-                  duration: 500.ms,
-                  curve: Curves.easeOutBack,
-                )
+                .fadeIn(delay: 400.ms, duration: 350.ms)
                 .scale(
-                  begin: const Offset(0.82, 0.82),
+                  begin: const Offset(0.85, 0.85),
                   end: const Offset(1, 1),
-                  delay: 850.ms,
-                  duration: 500.ms,
+                  delay: 400.ms,
+                  duration: 400.ms,
                   curve: Curves.easeOutBack,
                 ),
       ),
@@ -714,6 +294,275 @@ class _HomeViewState extends State<_HomeView> {
   }
 }
 
+class _Header extends StatelessWidget {
+  final String displayName;
+  final VoidCallback onLogout;
+  const _Header({required this.displayName, required this.onLogout});
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final appColors = Theme.of(context).extension<AppColors>()!;
+    final textTheme = Theme.of(context).textTheme;
+    final hour = DateTime.now().hour;
+    final greetingIcon = hour < 12
+        ? Icons.wb_sunny_rounded
+        : hour < 18
+        ? Icons.wb_cloudy_rounded
+        : Icons.nightlight_round;
+
+    return Row(
+      children: [
+        GestureDetector(
+          onTap: () => context.pushNamed(AppRoutes.profileName),
+          child: InitialsAvatar(
+            name: displayName.isEmpty ? 'app_name'.tr() : displayName,
+            size: 46,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(greetingIcon, size: 14, color: appColors.warning),
+                  const SizedBox(width: 5),
+                  Flexible(
+                    child: Text(
+                      'app_name'.tr(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.labelMedium?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 2),
+              Text(
+                'hi_user'.tr(args: [displayName]),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.5,
+                ),
+              ),
+            ],
+          ),
+        ),
+        BlocBuilder<NotificationBloc, NotificationState>(
+          bloc: getIt<NotificationBloc>(),
+          builder: (context, notifState) {
+            return IconButton(
+              tooltip: 'Notifications',
+              onPressed: () => context.pushNamed(AppRoutes.notificationsName),
+              icon: Badge(
+                isLabelVisible: notifState.unreadCount > 0,
+                backgroundColor: appColors.negative,
+                label: Text('${notifState.unreadCount}'),
+                child: const Icon(Icons.notifications_none_rounded),
+              ),
+            );
+          },
+        ),
+        PopupMenuButton<String>(
+          tooltip: 'Menu',
+          icon: const Icon(Icons.more_vert_rounded),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          onSelected: (value) {
+            switch (value) {
+              case 'profile':
+                context.pushNamed(AppRoutes.profileName);
+              case 'logout':
+                onLogout();
+            }
+          },
+          itemBuilder: (context) => [
+            PopupMenuItem(
+              value: 'profile',
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.person_outline_rounded),
+                title: Text('profile'.tr()),
+              ),
+            ),
+            PopupMenuItem(
+              value: 'logout',
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(Icons.logout_rounded, color: colorScheme.error),
+                title: Text(
+                  'logout'.tr(),
+                  style: TextStyle(color: colorScheme.error),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _BalanceHero extends StatelessWidget {
+  final HomeSummaryState summaryState;
+  const _BalanceHero({required this.summaryState});
+
+  @override
+  Widget build(BuildContext context) {
+    final appColors = Theme.of(context).extension<AppColors>()!;
+    final isPositive = summaryState.totalBalance >= 0;
+    final settled = summaryState.totalBalance.abs() < 0.01;
+    final onCard = Colors.white;
+
+    return Container(
+      width: double.infinity,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [appColors.cardGradientStart, appColors.cardGradientEnd],
+        ),
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: [
+          BoxShadow(
+            color: appColors.cardGradientStart.withValues(alpha: 0.30),
+            blurRadius: 30,
+            spreadRadius: -8,
+            offset: const Offset(0, 16),
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            right: -40,
+            top: -50,
+            child: _Glow(size: 170, opacity: 0.12),
+          ),
+          Positioned(
+            right: 50,
+            bottom: -70,
+            child: _Glow(size: 140, opacity: 0.08),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'total_balance'.tr().toUpperCase(),
+                  style: TextStyle(
+                    color: onCard.withValues(alpha: 0.72),
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.2,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                summaryState.isLoading
+                    ? const SizedBox(
+                        height: 46,
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: SizedBox(
+                            width: 28,
+                            height: 28,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      )
+                    : FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          '₹${summaryState.totalBalance.abs().toStringAsFixed(2)}',
+                          style: TextStyle(
+                            color: onCard,
+                            fontSize: 42,
+                            height: 1.1,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -1.5,
+                          ),
+                        ),
+                      ),
+                const SizedBox(height: 18),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: onCard.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: onCard.withValues(alpha: 0.18)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        settled
+                            ? Icons.check_circle_rounded
+                            : isPositive
+                            ? Icons.south_west_rounded
+                            : Icons.north_east_rounded,
+                        color: onCard,
+                        size: 16,
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          settled
+                              ? 'settled_up'.tr()
+                              : isPositive
+                              ? 'you_are_owed_overall'.tr()
+                              : 'you_owe_overall'.tr(),
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: onCard,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Glow extends StatelessWidget {
+  final double size;
+  final double opacity;
+  const _Glow({required this.size, required this.opacity});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: Colors.white.withValues(alpha: opacity),
+    ),
+  );
+}
+
 class _GroupCard extends StatelessWidget {
   final GroupModel group;
   const _GroupCard({required this.group});
@@ -721,109 +570,65 @@ class _GroupCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Material(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(20),
-        elevation: 0,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          splashColor: colorScheme.primary.withValues(alpha: 0.06),
-          highlightColor: colorScheme.primary.withValues(alpha: 0.04),
-          onTap: () => context.pushNamed(
-            AppRoutes.groupDetailName,
-            pathParameters: {'groupId': group.id},
-          ),
-          child: Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: colorScheme.outlineVariant.withValues(alpha: 0.38),
-              ),
+    return SurfaceCard(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(12),
+      onTap: () => context.pushNamed(
+        AppRoutes.groupDetailName,
+        pathParameters: {'groupId': group.id},
+      ),
+      child: Row(
+        children: [
+          SoftIcon(
+            size: 52,
+            radius: 16,
+            child: Text(
+              group.emoji ?? GroupIcons.defaultIcon,
+              style: const TextStyle(fontSize: 26),
             ),
-            child: Row(
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 58,
-                  height: 58,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        colorScheme.primary.withValues(alpha: 0.16),
-                        colorScheme.primary.withValues(alpha: 0.07),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(17),
-                  ),
-                  child: Center(
-                    child: Text(
-                      group.emoji ?? GroupIcons.defaultIcon,
-                      style: const TextStyle(fontSize: 27),
-                    ),
+                Text(
+                  group.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.2,
                   ),
                 ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        group.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -0.2,
-                            ),
-                      ),
-                      const SizedBox(height: 7),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.people_alt_outlined,
-                            size: 15,
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                          const SizedBox(width: 5),
-                          Text(
-                            '${group.memberIds.length} members',
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(
-                                  color: colorScheme.onSurfaceVariant,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    color: colorScheme.surfaceContainerHighest.withValues(
-                      alpha: 0.65,
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.people_alt_rounded,
+                      size: 14,
+                      color: colorScheme.onSurfaceVariant,
                     ),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    size: 14,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
+                    const SizedBox(width: 5),
+                    Text(
+                      '${group.memberIds.length} members',
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
-        ),
+          Icon(
+            Icons.chevron_right_rounded,
+            color: colorScheme.onSurfaceVariant,
+          ),
+        ],
       ),
     );
   }

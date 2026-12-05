@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:splitmitra/widgets/ui_kit.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:splitmitra/core/constants/expense_categories.dart';
@@ -45,14 +46,12 @@ class _InsightsView extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      Icons.pie_chart_outline_rounded,
-                      size: 56,
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.onSurface.withValues(alpha: 0.3),
+                    const SoftIcon(
+                      icon: Icons.pie_chart_rounded,
+                      size: 80,
+                      radius: 40,
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 16),
                     Text(
                       'no_data_for_insights'.tr(),
                       style: Theme.of(context).textTheme.bodyMedium,
@@ -67,59 +66,83 @@ class _InsightsView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'total_spent'.tr(),
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '₹${state.totalSpent.toStringAsFixed(2)}',
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ).animate().fadeIn(duration: 400.ms),
-
-                const SizedBox(height: 24),
-
-                SizedBox(
-                      height: 220,
-                      child: PieChart(
-                        PieChartData(
-                          sectionsSpace: 3,
-                          centerSpaceRadius: 50,
-                          sections: List.generate(state.breakdown.length, (
-                            index,
-                          ) {
-                            final item = state.breakdown[index];
-                            final color =
-                                chartColors[index % chartColors.length];
-                            return PieChartSectionData(
-                              color: color,
-                              value: item.totalAmount,
-                              title: '${item.percentage.toStringAsFixed(0)}%',
-                              radius: 65,
-                              titleStyle: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                              ),
-                            );
-                          }),
-                        ),
-                      ),
-                    )
-                    .animate()
-                    .fadeIn(delay: 200.ms, duration: 500.ms)
-                    .scale(
-                      begin: const Offset(0.85, 0.85),
-                      end: const Offset(1, 1),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.surface,
+                    borderRadius: BorderRadius.circular(28),
+                    border: Border.all(
+                      color: Theme.of(context).colorScheme.outlineVariant,
                     ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'total_spent'.tr().toUpperCase(),
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 1.0,
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurfaceVariant,
+                            ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        '₹${state.totalSpent.toStringAsFixed(2)}',
+                        style: Theme.of(context).textTheme.headlineMedium
+                            ?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -1,
+                            ),
+                      ).animate().fadeIn(duration: 400.ms),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                            height: 220,
+                            child: PieChart(
+                              PieChartData(
+                                sectionsSpace: 3,
+                                centerSpaceRadius: 56,
+                                sections: List.generate(state.breakdown.length, (
+                                  index,
+                                ) {
+                                  final item = state.breakdown[index];
+                                  final color =
+                                      chartColors[index % chartColors.length];
+                                  return PieChartSectionData(
+                                    color: color,
+                                    value: item.totalAmount,
+                                    title:
+                                        '${item.percentage.toStringAsFixed(0)}%',
+                                    radius: 52,
+                                    titleStyle: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w800,
+                                      color: Colors.white,
+                                    ),
+                                  );
+                                }),
+                              ),
+                            ),
+                          )
+                          .animate()
+                          .fadeIn(delay: 200.ms, duration: 500.ms)
+                          .scale(
+                            begin: const Offset(0.85, 0.85),
+                            end: const Offset(1, 1),
+                          ),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: 28),
 
                 Text(
                   'by_category'.tr(),
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -128,51 +151,53 @@ class _InsightsView extends StatelessWidget {
                   final item = state.breakdown[index];
                   final color = chartColors[index % chartColors.length];
 
-                  return Container(
-                        margin: const EdgeInsets.only(bottom: 10),
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .surfaceContainerHighest
-                              .withValues(alpha: 0.4),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-
-                        child: Row(
+                  return SurfaceCard(
+                        margin: const EdgeInsets.only(bottom: 8),
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
                           children: [
-                            Container(
-                              width: 36,
-                              height: 36,
-                              decoration: BoxDecoration(
-                                color: color.withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Icon(
-                                ExpenseCategories.iconForId(item.category),
-                                color: color,
-                                size: 18,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                'category_${item.category}'.tr(),
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w500,
+                            Row(
+                              children: [
+                                SoftIcon(
+                                  icon: ExpenseCategories.iconForId(
+                                    item.category,
+                                  ),
+                                  color: color,
+                                  size: 40,
+                                  radius: 12,
                                 ),
-                              ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    'category_${item.category}'.tr(),
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                Text(
+                                  '₹${item.totalAmount.toStringAsFixed(0)}',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Pill(
+                                  label:
+                                      '${item.percentage.toStringAsFixed(0)}%',
+                                  color: color,
+                                ),
+                              ],
                             ),
-                            Text(
-                              '₹${item.totalAmount.toStringAsFixed(0)}',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
+                            const SizedBox(height: 10),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(99),
+                              child: LinearProgressIndicator(
+                                value: (item.percentage / 100).clamp(0.0, 1.0),
+                                minHeight: 6,
+                                color: color,
+                                backgroundColor: color.withValues(alpha: 0.12),
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              '${item.percentage.toStringAsFixed(0)}%',
-                              style: Theme.of(context).textTheme.bodySmall,
                             ),
                           ],
                         ),

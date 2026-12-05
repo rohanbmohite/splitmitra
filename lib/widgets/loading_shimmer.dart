@@ -15,11 +15,11 @@ class GroupCardShimmer extends StatelessWidget {
       child: Column(
         children: List.generate(3, (index) {
           return Container(
-            margin: const EdgeInsets.only(bottom: 12),
-            height: 76,
+            margin: const EdgeInsets.only(bottom: 10),
+            height: 78,
             decoration: BoxDecoration(
               color: baseColor,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
             ),
           );
         }),
@@ -46,7 +46,7 @@ class ExpenseTileShimmer extends StatelessWidget {
             height: 68,
             decoration: BoxDecoration(
               color: baseColor,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(20),
             ),
           );
         }),

@@ -16,6 +16,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/constants/expense_categories.dart';
 import '../../auth/bloc/auth_bloc.dart';
+import '../../../widgets/ui_kit.dart';
 
 class GroupDetailScreen extends StatelessWidget {
   final String groupId;
@@ -84,11 +85,15 @@ class _GroupDetailView extends StatelessWidget {
                   child: Text(
                     group.name,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.3,
+                    ),
                   ),
                 ),
               ],
             ),
+            centerTitle: false,
             actions: [
               IconButton(
                 tooltip: 'insights'.tr(),
@@ -146,7 +151,7 @@ class _GroupDetailView extends StatelessWidget {
           ),
           body: SafeArea(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 110),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -408,17 +413,11 @@ class _GroupEmoji extends StatelessWidget {
   const _GroupEmoji({required this.emoji});
 
   @override
-  Widget build(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
-    return Container(
-      padding: const EdgeInsets.all(7),
-      decoration: BoxDecoration(
-        color: primary.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Text(emoji, style: const TextStyle(fontSize: 21)),
-    );
-  }
+  Widget build(BuildContext context) => SoftIcon(
+    size: 38,
+    radius: 12,
+    child: Text(emoji, style: const TextStyle(fontSize: 20)),
+  );
 }
 
 class _BalanceCard extends StatelessWidget {
@@ -445,89 +444,162 @@ class _BalanceCard extends StatelessWidget {
         : isPositive
         ? 'you_are_owed'.tr()
         : 'you_owe'.tr();
-    final amountColor = isSettled ? Colors.white : Colors.white;
+    const onCard = Colors.white;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(22),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [appColors.cardGradientStart, appColors.cardGradientEnd],
         ),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(
-            color: appColors.cardGradientStart.withValues(alpha: 0.22),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
+            color: appColors.cardGradientStart.withValues(alpha: 0.28),
+            blurRadius: 28,
+            spreadRadius: -8,
+            offset: const Offset(0, 14),
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Stack(
         children: [
-          Row(
-            children: [
-              Icon(
-                isSettled
-                    ? Icons.check_circle_outline_rounded
-                    : isPositive
-                    ? Icons.south_west_rounded
-                    : Icons.north_east_rounded,
-                color: Colors.white.withValues(alpha: 0.9),
-                size: 20,
+          Positioned(
+            right: -50,
+            top: -60,
+            child: Container(
+              width: 180,
+              height: 180,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: onCard.withValues(alpha: 0.10),
               ),
-              const SizedBox(width: 8),
-              Text(
-                label,
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.9),
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(
-            '₹${balance.abs().toStringAsFixed(2)}',
-            style: TextStyle(
-              color: amountColor,
-              fontSize: 32,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.6,
             ),
           ),
-          const SizedBox(height: 18),
-          Container(height: 1, color: Colors.white.withValues(alpha: 0.18)),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              const Icon(
-                Icons.receipt_long_rounded,
-                size: 17,
-                color: Colors.white70,
-              ),
-              const SizedBox(width: 7),
-              Expanded(
-                child: Text(
-                  expenseCount == 0
-                      ? 'no_expenses_yet'.tr()
-                      : 'group_total'.tr(
-                          args: [totalExpenses.toStringAsFixed(2)],
-                        ),
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.9),
-                    fontSize: 13,
+          Padding(
+            padding: const EdgeInsets.all(22),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      isSettled
+                          ? Icons.check_circle_rounded
+                          : isPositive
+                          ? Icons.south_west_rounded
+                          : Icons.north_east_rounded,
+                      color: onCard.withValues(alpha: 0.85),
+                      size: 18,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      label.toUpperCase(),
+                      style: TextStyle(
+                        color: onCard.withValues(alpha: 0.85),
+                        fontWeight: FontWeight.w700,
+                        fontSize: 11.5,
+                        letterSpacing: 1.1,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    '₹${balance.abs().toStringAsFixed(2)}',
+                    style: const TextStyle(
+                      color: onCard,
+                      fontSize: 38,
+                      height: 1.1,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -1.2,
+                    ),
                   ),
                 ),
-              ),
-              if (expenseCount > 0)
-                Text(
-                  '$expenseCount ${expenseCount == 1 ? 'expense' : 'expenses'}',
-                  style: const TextStyle(color: Colors.white70, fontSize: 12),
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _HeroStat(
+                        icon: Icons.account_balance_wallet_rounded,
+                        label: 'total_spent'.tr(),
+                        value: '₹${totalExpenses.toStringAsFixed(0)}',
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _HeroStat(
+                        icon: Icons.receipt_long_rounded,
+                        label: 'expenses'.tr(),
+                        value: '$expenseCount',
+                      ),
+                    ),
+                  ],
                 ),
-            ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HeroStat extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+  const _HeroStat({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    const onCard = Colors.white;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: onCard.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: onCard.withValues(alpha: 0.16)),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: onCard, size: 18),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: onCard.withValues(alpha: 0.75),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: onCard,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -542,23 +614,17 @@ class _RecurringNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final warning = Theme.of(context).extension<AppColors>()!.warning;
-    return Container(
+    return SurfaceCard(
       margin: const EdgeInsets.only(bottom: 20),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: warning.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: warning.withValues(alpha: 0.25)),
-      ),
+      padding: const EdgeInsets.all(12),
+      color: warning.withValues(alpha: 0.08),
       child: Row(
         children: [
-          Container(
-            padding: const EdgeInsets.all(9),
-            decoration: BoxDecoration(
-              color: warning.withValues(alpha: 0.13),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(Icons.notifications_active_rounded, color: warning),
+          SoftIcon(
+            icon: Icons.notifications_active_rounded,
+            color: warning,
+            size: 40,
+            radius: 12,
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -583,21 +649,29 @@ class _SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Expanded(
           child: Text(
             title,
-            style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+            style: textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.2,
+            ),
           ),
         ),
         if (subtitle != null)
           Flexible(
-            child: Text(
-              subtitle!,
-              textAlign: TextAlign.end,
-              style: textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Text(
+                subtitle!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.labelSmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ),
@@ -620,26 +694,23 @@ class _SettlementCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 9),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.4)),
-      ),
+    final textTheme = Theme.of(context).textTheme;
+    return SurfaceCard(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       child: Row(
         children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: colors.primary.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(12),
+          InitialsAvatar(name: fromName, size: 36),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Icon(
+              Icons.arrow_forward_rounded,
+              size: 16,
+              color: colors.onSurfaceVariant,
             ),
-            child: Icon(Icons.arrow_forward_rounded, color: colors.primary),
           ),
-          const SizedBox(width: 11),
+          InitialsAvatar(name: toName, size: 36, color: colors.secondary),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -653,7 +724,9 @@ class _SettlementCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   '$fromName pays $toName',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.bodySmall?.copyWith(
                     color: colors.onSurfaceVariant,
                   ),
                 ),
@@ -661,14 +734,7 @@ class _SettlementCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          Text(
-            '₹${amount.toStringAsFixed(2)}',
-            style: TextStyle(
-              color: colors.primary,
-              fontWeight: FontWeight.w800,
-              fontSize: 15,
-            ),
-          ),
+          Pill(label: '₹${amount.toStringAsFixed(2)}'),
         ],
       ),
     );
@@ -699,36 +765,16 @@ class _MemberCard extends StatelessWidget {
     final name = (member['name'] as String?)?.trim();
     final displayName = (name != null && name.isNotEmpty)
         ? name
-        : member['email'] ?? 'Member';
-    final initial = displayName.toString().trim().isEmpty
-        ? '?'
-        : displayName.toString().trim()[0].toUpperCase();
+        : (member['email'] as String?) ?? 'Member';
     final settled = balance == null || balance!.abs() < 0.01;
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 9),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: colors.outlineVariant.withValues(alpha: 0.35),
-        ),
-      ),
+    return SurfaceCard(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Row(
         children: [
-          CircleAvatar(
-            radius: 21,
-            backgroundColor: colors.primary.withValues(alpha: 0.12),
-            child: Text(
-              initial,
-              style: TextStyle(
-                color: colors.primary,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-          const SizedBox(width: 11),
+          InitialsAvatar(name: displayName, size: 42),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -737,9 +783,7 @@ class _MemberCard extends StatelessWidget {
                   children: [
                     Flexible(
                       child: Text(
-                        isYou
-                            ? '$displayName (${'you'.tr()})'
-                            : displayName.toString(),
+                        isYou ? '$displayName (${'you'.tr()})' : displayName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontWeight: FontWeight.w700),
@@ -755,7 +799,7 @@ class _MemberCard extends StatelessWidget {
                     ],
                   ],
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: 2),
                 Text(
                   isCreator
                       ? 'Group creator'
@@ -807,21 +851,7 @@ class _MemberBalance extends StatelessWidget {
         : balance > 0
         ? '+₹${balance.toStringAsFixed(0)}'
         : '-₹${balance.abs().toStringAsFixed(0)}';
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          color: color,
-          fontSize: 12,
-          fontWeight: FontWeight.w800,
-        ),
-      ),
-    );
+    return Pill(label: text, color: color);
   }
 }
 
@@ -839,64 +869,58 @@ class _ExpenseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 9),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: colors.outlineVariant.withValues(alpha: 0.35),
-        ),
-      ),
+    final palette = Theme.of(context).extension<AppColors>()!.chartPalette;
+    final accent =
+        palette[(expense.category as String).hashCode.abs() % palette.length];
+    return SurfaceCard(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.fromLTRB(12, 10, 0, 10),
       child: Row(
         children: [
+          SoftIcon(
+            icon: ExpenseCategories.iconForId(expense.category),
+            color: accent,
+            size: 44,
+          ),
           const SizedBox(width: 12),
-          Container(
-            width: 43,
-            height: 43,
-            decoration: BoxDecoration(
-              color: colors.primary.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(13),
-            ),
-            child: Icon(
-              ExpenseCategories.iconForId(expense.category),
-              color: colors.primary,
-              size: 21,
-            ),
-          ),
-          const SizedBox(width: 11),
           Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    expense.description,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  expense.description,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'paid_by_name'.tr(args: [payerName]),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
                   ),
-                  const SizedBox(height: 3),
-                  Text(
-                    'paid_by_name'.tr(args: [payerName]),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(width: 5),
+          const SizedBox(width: 6),
           Text(
             '₹${expense.amount.toStringAsFixed(2)}',
-            style: const TextStyle(fontWeight: FontWeight.w800),
+            style: const TextStyle(
+              fontWeight: FontWeight.w800,
+              fontSize: 15,
+              letterSpacing: -0.2,
+            ),
           ),
           PopupMenuButton<String>(
             tooltip: 'Expense options',
+            icon: Icon(
+              Icons.more_vert_rounded,
+              size: 20,
+              color: colors.onSurfaceVariant,
+            ),
             onSelected: (value) {
               if (value == 'delete') onDelete();
             },
@@ -927,52 +951,39 @@ class _EmptyExpenses extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 26, horizontal: 18),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.5)),
-      ),
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(15),
-            decoration: BoxDecoration(
-              color: colors.primary.withValues(alpha: 0.10),
-              shape: BoxShape.circle,
+    return SurfaceCard(
+      padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 20),
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          children: [
+            const SoftIcon(
+              icon: Icons.receipt_long_rounded,
+              size: 60,
+              radius: 30,
             ),
-            child: Icon(
-              Icons.receipt_long_rounded,
-              size: 30,
-              color: colors.primary,
+            const SizedBox(height: 14),
+            Text(
+              'no_expenses_added'.tr(),
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
             ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'no_expenses_added'.tr(),
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Start adding shared expenses to see balances here.',
-            textAlign: TextAlign.center,
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
-          ),
-          const SizedBox(height: 14),
-          OutlinedButton.icon(
-            onPressed: onAdd,
-            icon: const Icon(Icons.add_rounded),
-            label: Padding(
-              padding: EdgeInsets.only(right: 5),
-              child: Text('add_expense'.tr()),
+            const SizedBox(height: 6),
+            Text(
+              'Start adding shared expenses to see balances here.',
+              textAlign: TextAlign.center,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
             ),
-          ),
-        ],
+            const SizedBox(height: 16),
+            FilledButton.tonalIcon(
+              onPressed: onAdd,
+              icon: const Icon(Icons.add_rounded),
+              label: Text('add_expense'.tr()),
+            ),
+          ],
+        ),
       ),
     );
   }

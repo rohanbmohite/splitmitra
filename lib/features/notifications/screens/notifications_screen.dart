@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:splitmitra/widgets/ui_kit.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -54,14 +55,12 @@ class _NotificationsView extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      Icons.notifications_none_rounded,
-                      size: 56,
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.onSurface.withValues(alpha: 0.3),
+                    const SoftIcon(
+                      icon: Icons.notifications_none_rounded,
+                      size: 80,
+                      radius: 40,
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 16),
                     Text(
                       'no_notifications'.tr(),
                       style: Theme.of(context).textTheme.bodyMedium,
@@ -73,7 +72,7 @@ class _NotificationsView extends StatelessWidget {
           }
 
           return ListView.builder(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
             itemCount: state.notifications.length,
             itemBuilder: (context, index) {
               final notification = state.notifications[index];
@@ -99,46 +98,73 @@ class _NotificationTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
         color: notification.isRead
             ? colorScheme.surface
-            : colorScheme.primary.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: colorScheme.outline.withValues(alpha: 0.15)),
-      ),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-        leading: CircleAvatar(
-          backgroundColor: colorScheme.primary.withValues(alpha: 0.15),
-          child: Icon(
-            Icons.receipt_long_rounded,
-            color: colorScheme.primary,
-            size: 20,
+            : colorScheme.primary.withValues(alpha: 0.07),
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(
+            color: notification.isRead
+                ? colorScheme.outlineVariant
+                : colorScheme.primary.withValues(alpha: 0.25),
           ),
         ),
-        title: Text(
-          notification.title,
-          style: const TextStyle(fontWeight: FontWeight.w600),
+        child: ListTile(
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 6,
+          ),
+          leading: Badge(
+            isLabelVisible: !notification.isRead,
+            smallSize: 10,
+            backgroundColor: colorScheme.primary,
+            child: const SoftIcon(
+              icon: Icons.receipt_long_rounded,
+              size: 42,
+              radius: 13,
+            ),
+          ),
+          title: Text(
+            notification.title,
+            style: TextStyle(
+              fontWeight: notification.isRead
+                  ? FontWeight.w600
+                  : FontWeight.w800,
+            ),
+          ),
+          subtitle: Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text(
+              notification.body,
+              style: TextStyle(color: colorScheme.onSurfaceVariant),
+            ),
+          ),
+          trailing: notification.createdAt != null
+              ? Text(
+                  timeago.format(notification.createdAt!),
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                )
+              : null,
+          onTap: () {
+            if (!notification.isRead) {
+              getIt<NotificationRepository>().markAsRead(
+                userId,
+                notification.id,
+              );
+            }
+            context.pushNamed(
+              AppRoutes.groupDetailName,
+              pathParameters: {'groupId': notification.groupId},
+            );
+            getIt<AnalyticsService>().logNotificationTapped();
+          },
         ),
-        subtitle: Text(notification.body),
-        trailing: notification.createdAt != null
-            ? Text(
-                timeago.format(notification.createdAt!),
-                style: Theme.of(context).textTheme.bodySmall,
-              )
-            : null,
-        onTap: () {
-          if (!notification.isRead) {
-            getIt<NotificationRepository>().markAsRead(userId, notification.id);
-          }
-          context.pushNamed(
-            AppRoutes.groupDetailName,
-            pathParameters: {'groupId': notification.groupId},
-          );
-          getIt<AnalyticsService>().logNotificationTapped();
-        },
       ),
     );
   }
