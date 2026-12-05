@@ -13,10 +13,7 @@ CustomTransitionPage buildPageWithTransition({
     reverseTransitionDuration: Duration(milliseconds: 200),
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
       return FadeTransition(
-        opacity: CurvedAnimation(
-          parent: animation,
-          curve: Curves.easeIn,
-        ),
+        opacity: CurvedAnimation(parent: animation, curve: Curves.easeIn),
         child: child,
       );
     },

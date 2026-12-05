@@ -122,8 +122,8 @@ class _SettingsView extends StatelessWidget {
                       onChanged: state.biometricLoading
                           ? null
                           : (value) async {
-                              final settingsCubit =
-                                context.read<SettingsCubit>();
+                              final settingsCubit = context
+                                  .read<SettingsCubit>();
                               await settingsCubit.toggleBiometric(value);
 
                               final currentState = settingsCubit.state;
