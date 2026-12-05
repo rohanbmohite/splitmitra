@@ -3,6 +3,7 @@
   "tagline": "Split smart, stay friends",
   "welcome_back": "Welcome back! Log in to continue.",
   "email": "Email",
+  "gmail_only": "Please use a @gmail.com email address.",
   "password": "Password",
   "forgot_password": "Forgot Password?",
   "login": "Login",
@@ -155,5 +156,7 @@
   "decline_logout": "Decline and log out",
   "deleted_user": "Deleted user",
   "deletion_failed": "Couldn't delete your account. Please try again.",
-  "recurring_expense": "Recurring Expense"
+  "recurring_expense": "Recurring Expense",
+  "please_add_at_least_one_member": "Please add at least one member to create a group.",
+  "please_wait_member_adding": "Please wait while the member is being added."
 }

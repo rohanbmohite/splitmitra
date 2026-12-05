@@ -536,8 +536,17 @@ class _CreateGroupViewState extends State<_CreateGroupView> {
     if (currentUserId == null) return;
     if (!(_formKey.currentState?.saveAndValidate() ?? false)) return;
 
-    final groupName = _formKey.currentState!.value['groupName'] as String;
     final formCubit = context.read<CreateGroupFormCubit>();
+
+    // Require at least one additional member.
+    if (formCubit.state.memberEmails.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('please_add_at_least_one_member'.tr())),
+      );
+      return;
+    }
+
+    final groupName = _formKey.currentState!.value['groupName'] as String;
     final selectedEmoji = formCubit.state.selectedEmoji;
 
     final memberIds = await formCubit.resolveMemberIds(currentUserId);

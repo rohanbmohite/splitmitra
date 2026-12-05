@@ -479,29 +479,32 @@ class _AddExpenseViewState extends State<_AddExpenseView> {
                                         mainAxisAlignment:
                                             MainAxisAlignment.spaceBetween,
                                         children: [
-                                          Row(
-                                            children: [
-                                              Icon(
-                                                isBalanced
-                                                    ? Icons.check_circle_rounded
-                                                    : Icons.info_rounded,
-                                                size: 18,
-                                                color: isBalanced
-                                                    ? appColors.positive
-                                                    : appColors.warning,
-                                              ),
-                                              const SizedBox(width: 8),
-                                              Text(
-                                                'remaining'.tr(),
-                                                style: theme
-                                                    .textTheme
-                                                    .bodyMedium
-                                                    ?.copyWith(
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                    ),
-                                              ),
-                                            ],
+                                          Flexible(
+                                            child: Row(
+                                              children: [
+                                                Icon(
+                                                  isBalanced
+                                                      ? Icons
+                                                            .check_circle_rounded
+                                                      : Icons.info_rounded,
+                                                  size: 18,
+                                                  color: isBalanced
+                                                      ? appColors.positive
+                                                      : appColors.warning,
+                                                ),
+                                                const SizedBox(width: 4),
+                                                Text(
+                                                  'remaining'.tr(),
+                                                  style: theme
+                                                      .textTheme
+                                                      .bodyMedium
+                                                      ?.copyWith(
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                      ),
+                                                ),
+                                              ],
+                                            ),
                                           ),
                                           Text(
                                             '₹${remaining.toStringAsFixed(2)}',

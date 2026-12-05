@@ -59,18 +59,36 @@ class GroupBloc extends Bloc<GroupEvent, GroupState> {
     GroupCreateRequested event,
     Emitter<GroupState> emit,
   ) async {
+    // Remove duplicates and empty IDs.
+    final memberIds = event.memberIds
+        .map((id) => id.trim())
+        .where((id) => id.isNotEmpty)
+        .toSet();
+
+    // Creator must be included.
+    if (!memberIds.contains(event.createdBy) || memberIds.length < 2) {
+      emit(
+        state.copyWith(
+          status: GroupStatus.error,
+          errorMessage: 'A group must have at least one additional member.',
+        ),
+      );
+      return;
+    }
+
     emit(state.copyWith(status: GroupStatus.creating));
+
     try {
       await _groupRepository.createGroup(
         name: event.name,
         createdBy: event.createdBy,
-        memberIds: event.memberIds,
+        memberIds: memberIds.toList(),
         emoji: event.emoji,
       );
+
       emit(state.copyWith(status: GroupStatus.created));
-      getIt<AnalyticsService>().logGroupCreated(
-        memberCount: event.memberIds.length,
-      );
+
+      getIt<AnalyticsService>().logGroupCreated(memberCount: memberIds.length);
     } catch (e) {
       emit(
         state.copyWith(

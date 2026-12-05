@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:splitmitra/core/constants/group_icons.dart';
 import 'package:splitmitra/core/di/service_locator.dart';
-import 'package:splitmitra/core/privacy/consent_dialog.dart';
 import 'package:splitmitra/core/router/app_routes.dart';
 import 'package:splitmitra/core/theme/app_theme.dart';
 import 'package:splitmitra/features/auth/bloc/auth_bloc.dart';
@@ -58,7 +57,6 @@ class _HomeViewState extends State<_HomeView> {
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (userId != null) {
-        ConsentDialog.showIfNeeded(context, userId);
         getIt<AccountDataRepository>().purgeOldNotifications(userId);
       }
     });

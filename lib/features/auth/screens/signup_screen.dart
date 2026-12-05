@@ -49,7 +49,7 @@ class _SignupViewState extends State<_SignupView> {
             final uid = state.user?.uid;
 
             if (uid != null) {
-              getIt<ConsentService>().commitPendingConsent(uid);
+              _completeSignup(context, uid);
             }
 
             context.goNamed(AppRoutes.homeName);
@@ -82,7 +82,6 @@ class _SignupViewState extends State<_SignupView> {
                     .fadeIn(duration: 400.ms)
                     .slideY(begin: 0.05, end: 0),
 
-                // ---------- Form ----------
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24),
                   child: FormBuilder(
@@ -114,6 +113,11 @@ class _SignupViewState extends State<_SignupView> {
                           validator: FormBuilderValidators.compose([
                             FormBuilderValidators.required(),
                             FormBuilderValidators.email(),
+                            (value) =>
+                                value != null &&
+                                    value.toLowerCase().endsWith('@gmail.com')
+                                ? null
+                                : 'gmail_only'.tr(),
                           ]),
                         ).animate().fadeIn(delay: 300.ms, duration: 350.ms),
 
@@ -249,6 +253,22 @@ class _SignupViewState extends State<_SignupView> {
           email: values['email'],
           password: values['password'],
         ),
+      );
+    }
+  }
+
+  Future<void> _completeSignup(BuildContext context, String uid) async {
+    try {
+      await getIt<ConsentService>().commitPendingConsent(uid);
+
+      if (!context.mounted) return;
+
+      context.goNamed(AppRoutes.homeName);
+    } catch (e) {
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to save consent. Please try again.')),
       );
     }
   }
