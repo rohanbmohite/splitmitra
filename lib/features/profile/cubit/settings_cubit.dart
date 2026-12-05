@@ -1,4 +1,3 @@
-
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:splitmitra/core/privacy/consent_service.dart';
@@ -24,24 +23,20 @@ class SettingsState extends Equatable {
     bool? analyticsEnabled,
   }) {
     return SettingsState(
-      biometricSupported:
-          biometricSupported ?? this.biometricSupported,
-      biometricEnabled:
-          biometricEnabled ?? this.biometricEnabled,
-      biometricLoading:
-          biometricLoading ?? this.biometricLoading,
-      analyticsEnabled:
-          analyticsEnabled ?? this.analyticsEnabled,
+      biometricSupported: biometricSupported ?? this.biometricSupported,
+      biometricEnabled: biometricEnabled ?? this.biometricEnabled,
+      biometricLoading: biometricLoading ?? this.biometricLoading,
+      analyticsEnabled: analyticsEnabled ?? this.analyticsEnabled,
     );
   }
 
   @override
   List<Object?> get props => [
-        biometricSupported,
-        biometricEnabled,
-        biometricLoading,
-        analyticsEnabled,
-      ];
+    biometricSupported,
+    biometricEnabled,
+    biometricLoading,
+    analyticsEnabled,
+  ];
 }
 
 class SettingsCubit extends Cubit<SettingsState> {
@@ -51,21 +46,18 @@ class SettingsCubit extends Cubit<SettingsState> {
   SettingsCubit({
     required BiometricService biometricService,
     required ConsentService consentService,
-  })  : _biometricService = biometricService,
-        _consentService = consentService,
-        super(const SettingsState()) {
+  }) : _biometricService = biometricService,
+       _consentService = consentService,
+       super(const SettingsState()) {
     _init();
   }
 
   Future<void> _init() async {
-    final supported =
-        await _biometricService.isBiometricAvailable();
+    final supported = await _biometricService.isBiometricAvailable();
 
-    final biometric =
-        await _biometricService.isBiometricEnabled();
+    final biometric = await _biometricService.isBiometricEnabled();
 
-    final analytics =
-        await _consentService.isAnalyticsEnabled();
+    final analytics = await _consentService.isAnalyticsEnabled();
 
     if (isClosed) return;
 
@@ -83,35 +75,25 @@ class SettingsCubit extends Cubit<SettingsState> {
 
     if (value) {
       // Biometric enrollment must exist.
-      final available =
-          await _biometricService.isBiometricAvailable();
+      final available = await _biometricService.isBiometricAvailable();
 
       if (!available) {
         emit(
-          state.copyWith(
-            biometricEnabled: false,
-            biometricSupported: false,
-          ),
+          state.copyWith(biometricEnabled: false, biometricSupported: false),
         );
         return;
       }
 
       emit(state.copyWith(biometricLoading: true));
 
-      final authenticated =
-          await _biometricService.authenticateBiometric(
+      final authenticated = await _biometricService.authenticateBiometric(
         reason: 'Confirm to enable biometric lock',
       );
 
       if (isClosed) return;
 
       if (!authenticated) {
-        emit(
-          state.copyWith(
-            biometricEnabled: false,
-            biometricLoading: false,
-          ),
-        );
+        emit(state.copyWith(biometricEnabled: false, biometricLoading: false));
         return;
       }
     }
@@ -120,22 +102,11 @@ class SettingsCubit extends Cubit<SettingsState> {
 
     if (isClosed) return;
 
-    emit(
-      state.copyWith(
-        biometricEnabled: value,
-        biometricLoading: false,
-      ),
-    );
+    emit(state.copyWith(biometricEnabled: value, biometricLoading: false));
   }
 
-  Future<void> toggleAnalytics(
-    bool value, {
-    String? uid,
-  }) async {
-    await _consentService.setAnalyticsEnabled(
-      value,
-      uid: uid,
-    );
+  Future<void> toggleAnalytics(bool value, {String? uid}) async {
+    await _consentService.setAnalyticsEnabled(value, uid: uid);
 
     emit(state.copyWith(analyticsEnabled: value));
   }

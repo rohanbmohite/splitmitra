@@ -7,7 +7,7 @@ import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:go_router/go_router.dart';
 import 'package:splitmitra/core/di/service_locator.dart';
 import 'package:splitmitra/core/router/app_routes.dart';
-import 'package:splitmitra/core/theme/app_theme.dart';
+import 'package:splitmitra/widgets/ui_kit.dart';
 import 'package:splitmitra/features/auth/bloc/auth_bloc.dart';
 import 'package:splitmitra/features/auth/bloc/auth_event.dart';
 import 'package:splitmitra/features/auth/bloc/auth_state.dart';
@@ -36,7 +36,6 @@ class _LoginViewState extends State<_LoginView> {
 
   @override
   Widget build(final BuildContext context) {
-    final appColors = Theme.of(context).extension<AppColors>()!;
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -62,86 +61,16 @@ class _LoginViewState extends State<_LoginView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // ---------- Branded header, matching Splash screen's identity ----------
-                Container(
-                  padding: const EdgeInsets.fromLTRB(24, 72, 24, 40),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        appColors.cardGradientStart,
-                        appColors.cardGradientEnd,
-                      ],
-                    ),
-                    borderRadius: const BorderRadius.only(
-                      bottomLeft: Radius.circular(32),
-                      bottomRight: Radius.circular(32),
-                    ),
-                  ),
-                  child: Column(
-                    children: [
-                      Container(
-                            width: 64,
-                            height: 64,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(18),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: appColors.cardGradientStart.withValues(
-                                    alpha: 0.35,
-                                  ),
-                                  blurRadius: 20,
-                                  offset: const Offset(0, 8),
-                                ),
-                              ],
-                            ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(18),
-                              child: Image.asset(
-                                'assets/images/app_icon.png',
-                                width: 64,
-                                height: 64,
-                                fit: BoxFit.cover,
-                              ),
-                            ),
-                          )
-                          .animate()
-                          .fadeIn(duration: 400.ms)
-                          .scale(
-                            begin: const Offset(0.8, 0.8),
-                            end: const Offset(1, 1),
-                            curve: Curves.easeOutBack,
-                          ),
-                      const SizedBox(height: 16),
-                      Text(
-                            'app_name'.tr(),
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 26,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                              letterSpacing: 0.3,
-                            ),
-                          )
-                          .animate()
-                          .fadeIn(delay: 150.ms, duration: 400.ms)
-                          .slideY(begin: 0.2, end: 0),
-                      const SizedBox(height: 6),
-                      Text(
-                        'welcome_back'.tr(),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.white.withValues(alpha: 0.85),
-                        ),
-                      ).animate().fadeIn(delay: 250.ms, duration: 400.ms),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 32),
+                SafeArea(
+                      bottom: false,
+                      child: AuthHeader(
+                        title: 'welcome_back'.tr(),
+                        subtitle: 'app_name'.tr(),
+                      ),
+                    )
+                    .animate()
+                    .fadeIn(duration: 400.ms)
+                    .slideY(begin: 0.05, end: 0),
 
                 // ---------- Form ----------
                 Padding(

@@ -98,17 +98,17 @@ class _AddExpenseViewState extends State<_AddExpenseView> {
     final appColors = theme.extension<AppColors>()!;
 
     return Scaffold(
-      backgroundColor: colorScheme.surface,
       appBar: AppBar(
-        elevation: 0,
-        titleSpacing: 20,
+        centerTitle: false,
+        titleSpacing: 4,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               'add_expense'.tr(),
               style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.4,
               ),
             ),
             Text(
@@ -479,29 +479,32 @@ class _AddExpenseViewState extends State<_AddExpenseView> {
                                         mainAxisAlignment:
                                             MainAxisAlignment.spaceBetween,
                                         children: [
-                                          Row(
-                                            children: [
-                                              Icon(
-                                                isBalanced
-                                                    ? Icons.check_circle_rounded
-                                                    : Icons.info_rounded,
-                                                size: 18,
-                                                color: isBalanced
-                                                    ? appColors.positive
-                                                    : appColors.warning,
-                                              ),
-                                              const SizedBox(width: 8),
-                                              Text(
-                                                'remaining'.tr(),
-                                                style: theme
-                                                    .textTheme
-                                                    .bodyMedium
-                                                    ?.copyWith(
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                    ),
-                                              ),
-                                            ],
+                                          Flexible(
+                                            child: Row(
+                                              children: [
+                                                Icon(
+                                                  isBalanced
+                                                      ? Icons
+                                                            .check_circle_rounded
+                                                      : Icons.info_rounded,
+                                                  size: 18,
+                                                  color: isBalanced
+                                                      ? appColors.positive
+                                                      : appColors.warning,
+                                                ),
+                                                const SizedBox(width: 4),
+                                                Text(
+                                                  'remaining'.tr(),
+                                                  style: theme
+                                                      .textTheme
+                                                      .bodyMedium
+                                                      ?.copyWith(
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                      ),
+                                                ),
+                                              ],
+                                            ),
                                           ),
                                           Text(
                                             '₹${remaining.toStringAsFixed(2)}',
@@ -623,24 +626,22 @@ class _AddExpenseViewState extends State<_AddExpenseView> {
   }) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    return Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(7),
-          decoration: BoxDecoration(
-            color: colorScheme.primary.withValues(alpha: 0.10),
-            borderRadius: BorderRadius.circular(9),
+    return Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: Row(
+        children: [
+          Icon(icon, size: 16, color: colorScheme.primary),
+          const SizedBox(width: 8),
+          Text(
+            title.toUpperCase(),
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.0,
+              color: colorScheme.onSurfaceVariant,
+            ),
           ),
-          child: Icon(icon, size: 18, color: colorScheme.primary),
-        ),
-        const SizedBox(width: 10),
-        Text(
-          title,
-          style: Theme.of(
-            context,
-          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -651,11 +652,9 @@ class _AddExpenseViewState extends State<_AddExpenseView> {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: colorScheme.outlineVariant.withValues(alpha: 0.45),
-        ),
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: colorScheme.outlineVariant),
       ),
       child: child,
     );
@@ -667,14 +666,8 @@ class _AddExpenseViewState extends State<_AddExpenseView> {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
       decoration: BoxDecoration(
-        color: colorScheme.surface,
-        boxShadow: [
-          BoxShadow(
-            blurRadius: 14,
-            offset: const Offset(0, -4),
-            color: colorScheme.shadow.withValues(alpha: 0.08),
-          ),
-        ],
+        color: Theme.of(context).scaffoldBackgroundColor,
+        border: Border(top: BorderSide(color: colorScheme.outlineVariant)),
       ),
       child: BlocConsumer<AddExpenseFormCubit, AddExpenseFormState>(
         listenWhen: (p, c) => p.errorMessage != c.errorMessage,
@@ -691,7 +684,7 @@ class _AddExpenseViewState extends State<_AddExpenseView> {
         builder: (context, formState) {
           return SizedBox(
             width: double.infinity,
-            height: 54,
+            height: 56,
             child: ElevatedButton(
               onPressed: formState.isSubmitting ? null : () => _submit(context),
               child: formState.isSubmitting
@@ -798,19 +791,26 @@ class _CategoryItem extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        width: 76,
+        width: 78,
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected
-              ? colorScheme.primary.withValues(alpha: 0.12)
-              : colorScheme.surfaceContainerHighest.withValues(alpha: 0.45),
-          borderRadius: BorderRadius.circular(16),
+          color: isSelected ? colorScheme.primary : colorScheme.surface,
+          borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: isSelected
                 ? colorScheme.primary
-                : colorScheme.outlineVariant.withValues(alpha: 0.35),
-            width: isSelected ? 1.8 : 1,
+                : colorScheme.outlineVariant,
           ),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: colorScheme.primary.withValues(alpha: 0.28),
+                    blurRadius: 14,
+                    spreadRadius: -4,
+                    offset: const Offset(0, 6),
+                  ),
+                ]
+              : null,
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -819,7 +819,7 @@ class _CategoryItem extends StatelessWidget {
               icon,
               size: 25,
               color: isSelected
-                  ? colorScheme.primary
+                  ? colorScheme.onPrimary
                   : colorScheme.onSurfaceVariant,
             ),
             const SizedBox(height: 6),
@@ -828,7 +828,9 @@ class _CategoryItem extends StatelessWidget {
               style: TextStyle(
                 fontSize: 10.5,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: isSelected ? colorScheme.primary : colorScheme.onSurface,
+                color: isSelected
+                    ? colorScheme.onPrimary
+                    : colorScheme.onSurface,
               ),
               textAlign: TextAlign.center,
               maxLines: 1,
@@ -867,12 +869,11 @@ class _MemberChip extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected
               ? colorScheme.primary.withValues(alpha: 0.12)
-              : colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+              : colorScheme.surface,
           borderRadius: BorderRadius.circular(30),
           border: Border.all(
-            color: selected
-                ? colorScheme.primary
-                : colorScheme.outlineVariant.withValues(alpha: 0.4),
+            color: selected ? colorScheme.primary : colorScheme.outlineVariant,
+            width: selected ? 1.5 : 1,
           ),
         ),
         child: Row(

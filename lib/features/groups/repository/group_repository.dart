@@ -27,10 +27,23 @@ class GroupRepository {
     required List<String> memberIds,
     String? emoji,
   }) async {
+    final uniqueMemberIds = memberIds
+        .map((id) => id.trim())
+        .where((id) => id.isNotEmpty)
+        .toSet();
+
+    if (createdBy.trim().isEmpty ||
+        !uniqueMemberIds.contains(createdBy.trim()) ||
+        uniqueMemberIds.length < 2) {
+      throw ArgumentError(
+        'A group must contain the creator and at least one additional member.',
+      );
+    }
+
     final docRef = await _groupsRef.add({
-      'name': name,
-      'createdBy': createdBy,
-      'memberIds': memberIds,
+      'name': name.trim(),
+      'createdBy': createdBy.trim(),
+      'memberIds': uniqueMemberIds.toList(),
       'createdAt': FieldValue.serverTimestamp(),
       'emoji': emoji ?? GroupIcons.defaultIcon,
     });

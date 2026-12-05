@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:go_router/go_router.dart';
+import 'package:splitmitra/widgets/ui_kit.dart';
 import 'package:splitmitra/core/di/service_locator.dart';
 import 'package:splitmitra/features/auth/repository/auth_repository.dart';
 
@@ -57,7 +58,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('forgot_password'.tr())),
+      appBar: AppBar(),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -75,12 +76,22 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: 20),
+          const SoftIcon(icon: Icons.lock_reset_rounded, size: 60, radius: 18),
+          const SizedBox(height: 24),
+          Text(
+            'forgot_password'.tr(),
+            style: Theme.of(
+              context,
+            ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 8),
           Text(
             'reset_password_hint'.tr(),
-            style: Theme.of(context).textTheme.bodyMedium,
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 28),
           FormBuilderTextField(
             name: 'email',
             decoration: InputDecoration(
@@ -120,15 +131,19 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Icon(
-          Icons.mark_email_read_outlined,
-          size: 64,
-          color: Theme.of(context).colorScheme.primary,
+        const Center(
+          child: SoftIcon(
+            icon: Icons.mark_email_read_rounded,
+            size: 88,
+            radius: 44,
+          ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 24),
         Text(
           'reset_email_sent'.tr(),
-          style: Theme.of(context).textTheme.titleMedium,
+          style: Theme.of(
+            context,
+          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 8),

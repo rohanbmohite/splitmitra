@@ -102,10 +102,7 @@ class AddExpenseFormCubit extends Cubit<AddExpenseFormState> {
     if (!_validFrequencies.contains(frequency)) return;
 
     emit(
-      state.copyWith(
-        recurrenceFrequency: frequency,
-        clearErrorMessage: true,
-      ),
+      state.copyWith(recurrenceFrequency: frequency, clearErrorMessage: true),
     );
   }
 
@@ -214,9 +211,7 @@ class AddExpenseFormCubit extends Cubit<AddExpenseFormState> {
             ? state.recurrenceFrequency
             : null,
         nextDueDate: state.isRecurring
-            ? RecurrenceHelper.calculateNextDueDate(
-                state.recurrenceFrequency,
-              )
+            ? RecurrenceHelper.calculateNextDueDate(state.recurrenceFrequency)
             : null,
       );
 

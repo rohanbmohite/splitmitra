@@ -6,6 +6,8 @@ import 'package:share_plus/share_plus.dart';
 import 'package:splitmitra/core/constants/avatar_options.dart';
 import 'package:splitmitra/core/di/service_locator.dart';
 import 'package:splitmitra/core/router/app_routes.dart';
+import 'package:splitmitra/core/theme/app_theme.dart';
+import 'package:splitmitra/widgets/ui_kit.dart';
 import 'package:splitmitra/features/auth/bloc/auth_bloc.dart';
 import 'package:splitmitra/features/auth/bloc/auth_event.dart';
 import 'package:splitmitra/features/profile/repository/profile_repository.dart';
@@ -29,82 +31,154 @@ class ProfileScreen extends StatelessWidget {
           final name =
               snapshot.data?['name'] as String? ?? user?.displayName ?? '';
           final email = snapshot.data?['email'] as String? ?? user?.email ?? '';
+          final appColors = Theme.of(context).extension<AppColors>()!;
           return ListView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
             children: [
-              Center(
+              Container(
+                padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
+                decoration: BoxDecoration(
+                  color: colorScheme.surface,
+                  borderRadius: BorderRadius.circular(28),
+                  border: Border.all(color: colorScheme.outlineVariant),
+                ),
                 child: Column(
                   children: [
                     GestureDetector(
                       onTap: () =>
                           _showAvatarPicker(context, user?.uid ?? '', avatarId),
-                      child: Container(
-                        width: 90,
-                        height: 90,
-                        decoration: BoxDecoration(
-                          color: colorScheme.primary.withValues(alpha: 0.12),
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: colorScheme.primary,
-                            width: 2,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Container(
+                            width: 96,
+                            height: 96,
+                            padding: const EdgeInsets.all(3),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: LinearGradient(
+                                colors: [
+                                  appColors.cardGradientStart,
+                                  appColors.cardGradientEnd,
+                                ],
+                              ),
+                            ),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: colorScheme.surface,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Center(
+                                child: Text(
+                                  AvatarOptions.emojiFor(avatarId),
+                                  style: const TextStyle(fontSize: 42),
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
-                        child: Center(
-                          child: Text(
-                            AvatarOptions.emojiFor(avatarId),
-                            style: const TextStyle(fontSize: 40),
+                          Positioned(
+                            right: -2,
+                            bottom: -2,
+                            child: Container(
+                              padding: const EdgeInsets.all(6),
+                              decoration: BoxDecoration(
+                                color: colorScheme.primary,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: colorScheme.surface,
+                                  width: 3,
+                                ),
+                              ),
+                              child: Icon(
+                                Icons.edit_rounded,
+                                size: 14,
+                                color: colorScheme.onPrimary,
+                              ),
+                            ),
                           ),
-                        ),
+                        ],
                       ),
                     ).animate().scale(
                       duration: 300.ms,
                       curve: Curves.easeOutBack,
                     ),
-                    const SizedBox(height: 12),
-                    GestureDetector(
+                    const SizedBox(height: 16),
+                    InkWell(
+                      borderRadius: BorderRadius.circular(10),
                       onTap: () =>
                           _showEditNameDialog(context, user?.uid ?? '', name),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            name,
-                            style: Theme.of(context).textTheme.titleLarge
-                                ?.copyWith(fontWeight: FontWeight.bold),
-                          ),
-                          const SizedBox(width: 6),
-                          Icon(
-                            Icons.edit_outlined,
-                            size: 16,
-                            color: colorScheme.onSurface.withValues(alpha: 0.5),
-                          ),
-                        ],
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                name,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.titleLarge
+                                    ?.copyWith(
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: -0.4,
+                                    ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Icon(
+                              Icons.edit_outlined,
+                              size: 16,
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                    Text(email, style: Theme.of(context).textTheme.bodyMedium),
+                    const SizedBox(height: 4),
+                    Text(
+                      email,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                   ],
                 ),
               ),
-              const SizedBox(height: 32),
-              _SettingsTile(
-                icon: Icons.settings_outlined,
-                title: 'settings'.tr(),
-                onTap: () => context.pushNamed(AppRoutes.settingsName),
+              const SizedBox(height: 24),
+              _TileGroup(
+                children: [
+                  _SettingsTile(
+                    icon: Icons.settings_rounded,
+                    title: 'settings'.tr(),
+                    onTap: () => context.pushNamed(AppRoutes.settingsName),
+                  ),
+                  _SettingsTile(
+                    icon: Icons.star_rounded,
+                    title: 'rate_us'.tr(),
+                    color: appColors.warning,
+                    onTap: _launchPlayStoreReview,
+                  ),
+                  _SettingsTile(
+                    icon: Icons.ios_share_rounded,
+                    title: 'share_app'.tr(),
+                    color: colorScheme.secondary,
+                    onTap: _shareApp,
+                  ),
+                ],
               ),
-              _SettingsTile(
-                icon: Icons.star_outline_rounded,
-                title: 'rate_us'.tr(),
-                onTap: _launchPlayStoreReview,
-              ),
-              _SettingsTile(
-                icon: Icons.share_outlined,
-                title: 'share_app'.tr(),
-                onTap: _shareApp,
-              ),
-              _SettingsTile(
-                icon: Icons.logout_rounded,
-                title: 'logout'.tr(),
-                onTap: () => _confirmLogout(context),
+              const SizedBox(height: 16),
+              _TileGroup(
+                children: [
+                  _SettingsTile(
+                    icon: Icons.logout_rounded,
+                    title: 'logout'.tr(),
+                    color: colorScheme.error,
+                    destructive: true,
+                    onTap: () => _confirmLogout(context),
+                  ),
+                ],
               ),
             ],
           );
@@ -122,18 +196,18 @@ class ProfileScreen extends StatelessWidget {
 
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+      showDragHandle: true,
       builder: (sheetContext) {
         return Padding(
-          padding: const EdgeInsetsGeometry.all(24),
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 'choose_avatar'.tr(),
-                style: Theme.of(context).textTheme.titleMedium,
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 20),
               Wrap(
@@ -267,48 +341,75 @@ class ProfileScreen extends StatelessWidget {
   }
 }
 
+class _TileGroup extends StatelessWidget {
+  final List<Widget> children;
+  const _TileGroup({required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Material(
+      color: colorScheme.surface,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: colorScheme.outlineVariant),
+      ),
+      child: Column(
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) const Divider(height: 1, indent: 64),
+            children[i],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 class _SettingsTile extends StatelessWidget {
   final IconData icon;
   final String title;
   final VoidCallback onTap;
+  final Color? color;
+  final bool destructive;
 
   const _SettingsTile({
     required this.icon,
     required this.title,
     required this.onTap,
+    this.color,
+    this.destructive = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final c = color ?? colorScheme.primary;
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            child: Row(
-              children: [
-                Icon(icon, color: colorScheme.primary),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: const TextStyle(fontWeight: FontWeight.w500),
-                  ),
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Row(
+          children: [
+            SoftIcon(icon: icon, color: c, size: 36, radius: 11),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                title,
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: destructive ? colorScheme.error : null,
                 ),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  color: colorScheme.onSurface.withValues(alpha: 0.4),
-                ),
-              ],
+              ),
             ),
-          ),
+            if (!destructive)
+              Icon(
+                Icons.chevron_right_rounded,
+                color: colorScheme.onSurfaceVariant,
+              ),
+          ],
         ),
       ),
     );

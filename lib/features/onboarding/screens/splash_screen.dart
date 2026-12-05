@@ -172,10 +172,10 @@ class _SplashViewState extends State<_SplashView> {
                                 'app_name'.tr(),
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
-                                  fontSize: 32,
-                                  fontWeight: FontWeight.bold,
+                                  fontSize: 34,
+                                  fontWeight: FontWeight.w800,
                                   color: Colors.white,
-                                  letterSpacing: 0.5,
+                                  letterSpacing: -0.8,
                                   decoration: TextDecoration.none,
                                 ),
                               )

@@ -47,14 +47,10 @@ class _SettingsView extends StatelessWidget {
       appBar: AppBar(title: Text('settings'.tr())),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
           children: [
             // ---------- Appearance ----------
-            Text(
-              'appearance'.tr(),
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-            const SizedBox(height: 12),
+            _SettingsLabel('appearance'.tr()),
             BlocBuilder<ThemeCubit, ThemeMode>(
               bloc: getIt<ThemeCubit>(),
               builder: (context, themeMode) {
@@ -88,12 +84,8 @@ class _SettingsView extends StatelessWidget {
             ),
 
             // ---------- Language ----------
-            const SizedBox(height: 28),
-            Text(
-              'language'.tr(),
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 24),
+            _SettingsLabel('language'.tr()),
             SegmentedButton<String>(
               segments: const [
                 ButtonSegment(value: 'en', label: Text('English')),
@@ -110,139 +102,145 @@ class _SettingsView extends StatelessWidget {
             ),
 
             // ---------- Security ----------
-            const SizedBox(height: 28),
-            Text(
-              'security'.tr(),
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-            const SizedBox(height: 12),
-            BlocBuilder<SettingsCubit, SettingsState>(
-              builder: (context, state) {
-                if (!state.biometricSupported) {
-                  return Text(
-                    'biometric_not_supported'.tr(),
-                    style: Theme.of(context).textTheme.bodySmall,
-                  );
-                }
-                return SwitchListTile(
-                  value: state.biometricEnabled,
-                  onChanged: state.biometricLoading
-                      ? null
-                      : (value) async {
-                          await context.read<SettingsCubit>().toggleBiometric(
-                            value,
-                          );
-
-                          final currentState = context
-                              .read<SettingsCubit>()
-                              .state;
-
-                          // Log only if the requested setting was actually applied.
-                          if (currentState.biometricEnabled == value) {
-                            getIt<AnalyticsService>().logBiometricToggled(
-                              enabled: value,
-                            );
-                          }
-                        },
-                  title: Text('enable_biometric'.tr()),
-                  subtitle: Text('biometric_hint'.tr()),
-                  contentPadding: EdgeInsets.zero,
-                );
-              },
-            ),
-
-            if (user != null && !user.emailVerified)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.mark_email_unread_outlined),
-                title: Text('verify_email'.tr()),
-                subtitle: Text('verify_email_hint'.tr()),
-                trailing: TextButton(
-                  onPressed: () async {
-                    final messenger = ScaffoldMessenger.of(context);
-                    try {
-                      await getIt<AuthRepository>().sendEmailVerification();
-                      messenger.showSnackBar(
-                        SnackBar(content: Text('verification_email_sent'.tr())),
-                      );
-                    } catch (_) {
-                      messenger.showSnackBar(
-                        SnackBar(content: Text('something_went_wrong'.tr())),
+            const SizedBox(height: 24),
+            _SettingsLabel('security'.tr()),
+            _SettingsCard(
+              children: [
+                BlocBuilder<SettingsCubit, SettingsState>(
+                  builder: (context, state) {
+                    if (!state.biometricSupported) {
+                      return Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Text(
+                          'biometric_not_supported'.tr(),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
                       );
                     }
+                    return SwitchListTile(
+                      value: state.biometricEnabled,
+                      onChanged: state.biometricLoading
+                          ? null
+                          : (value) async {
+                              final settingsCubit =
+                                context.read<SettingsCubit>();
+                              await settingsCubit.toggleBiometric(value);
+
+                              final currentState = settingsCubit.state;
+
+                              // Log only if the requested setting was actually applied.
+                              if (currentState.biometricEnabled == value) {
+                                getIt<AnalyticsService>().logBiometricToggled(
+                                  enabled: value,
+                                );
+                              }
+                            },
+                      title: Text('enable_biometric'.tr()),
+                      subtitle: Text('biometric_hint'.tr()),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                      ),
+                    );
                   },
-                  child: Text('resend'.tr()),
                 ),
-              ),
+
+                if (user != null && !user.emailVerified)
+                  ListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                    leading: const Icon(Icons.mark_email_unread_outlined),
+                    title: Text('verify_email'.tr()),
+                    subtitle: Text('verify_email_hint'.tr()),
+                    trailing: TextButton(
+                      onPressed: () async {
+                        final messenger = ScaffoldMessenger.of(context);
+                        try {
+                          await getIt<AuthRepository>().sendEmailVerification();
+                          messenger.showSnackBar(
+                            SnackBar(
+                              content: Text('verification_email_sent'.tr()),
+                            ),
+                          );
+                        } catch (_) {
+                          messenger.showSnackBar(
+                            SnackBar(
+                              content: Text('something_went_wrong'.tr()),
+                            ),
+                          );
+                        }
+                      },
+                      child: Text('resend'.tr()),
+                    ),
+                  ),
+              ],
+            ),
 
             // ---------- Privacy & Data ----------
-            const SizedBox(height: 28),
-            Text(
-              'privacy_and_data'.tr(),
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-            const SizedBox(height: 12),
-            BlocBuilder<SettingsCubit, SettingsState>(
-              builder: (context, state) {
-                return SwitchListTile(
-                  value: state.analyticsEnabled,
-                  onChanged: (value) =>
-                      context.read<SettingsCubit>().toggleAnalytics(
-                        value,
-                        uid: getIt<AuthBloc>().state.user?.uid,
+            const SizedBox(height: 24),
+            _SettingsLabel('privacy_and_data'.tr()),
+            _SettingsCard(
+              children: [
+                BlocBuilder<SettingsCubit, SettingsState>(
+                  builder: (context, state) {
+                    return SwitchListTile(
+                      value: state.analyticsEnabled,
+                      onChanged: (value) =>
+                          context.read<SettingsCubit>().toggleAnalytics(
+                            value,
+                            uid: getIt<AuthBloc>().state.user?.uid,
+                          ),
+                      title: Text('consent_analytics_title'.tr()),
+                      subtitle: Text('consent_analytics_hint'.tr()),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
                       ),
-                  title: Text('consent_analytics_title'.tr()),
-                  subtitle: Text('consent_analytics_hint'.tr()),
-                  contentPadding: EdgeInsets.zero,
-                );
-              },
-            ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.privacy_tip_outlined),
-              title: Text('privacy_policy'.tr()),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => launchUrl(
-                Uri.parse(LegalLinks.privacyPolicyUrl),
-                mode: LaunchMode.externalApplication,
-              ),
-            ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.download_outlined),
-              title: Text('download_my_data'.tr()),
-              subtitle: Text('download_my_data_hint'.tr()),
-              onTap: () => _exportData(context),
-            ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.support_agent_outlined),
-              title: Text('grievance_contact'.tr()),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => launchUrl(
-                Uri.parse(
-                  'mailto:${LegalLinks.grievanceEmail}'
-                  '?subject=${Uri.encodeComponent('SplitMitra grievance')}',
+                    );
+                  },
                 ),
-              ),
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                  leading: const Icon(Icons.privacy_tip_outlined),
+                  title: Text('privacy_policy'.tr()),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => launchUrl(
+                    Uri.parse(LegalLinks.privacyPolicyUrl),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                ),
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                  leading: const Icon(Icons.download_outlined),
+                  title: Text('download_my_data'.tr()),
+                  subtitle: Text('download_my_data_hint'.tr()),
+                  onTap: () => _exportData(context),
+                ),
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                  leading: const Icon(Icons.support_agent_outlined),
+                  title: Text('grievance_contact'.tr()),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => launchUrl(
+                    Uri.parse(
+                      'mailto:${LegalLinks.grievanceEmail}'
+                      '?subject=${Uri.encodeComponent('SplitMitra grievance')}',
+                    ),
+                  ),
+                ),
+              ],
             ),
 
             // ---------- Danger zone ----------
-            const SizedBox(height: 28),
-            Text(
-              'danger_zone'.tr(),
-              style: Theme.of(
-                context,
-              ).textTheme.titleSmall?.copyWith(color: appColors.negative),
-            ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 24),
+            _SettingsLabel('danger_zone'.tr(), color: appColors.negative),
             OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
                 foregroundColor: appColors.negative,
-                side: BorderSide(color: appColors.negative),
+                side: BorderSide(
+                  color: appColors.negative.withValues(alpha: 0.5),
+                  width: 1.5,
+                ),
               ),
               onPressed: () => _showDeleteAccountFlow(context),
-              icon: const Icon(Icons.delete_forever_outlined),
+              icon: const Icon(Icons.delete_forever_rounded),
               label: Text('delete_account'.tr()),
             ),
           ],
@@ -362,6 +360,49 @@ class _SettingsView extends StatelessWidget {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+class _SettingsLabel extends StatelessWidget {
+  final String text;
+  final Color? color;
+  const _SettingsLabel(this.text, {this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 4, bottom: 10),
+      child: Text(
+        text.toUpperCase(),
+        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+          fontWeight: FontWeight.w700,
+          letterSpacing: 1.0,
+          color: color ?? Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
+}
+
+class _SettingsCard extends StatelessWidget {
+  final List<Widget> children;
+  const _SettingsCard({required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Material(
+      color: cs.surface,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: cs.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Column(children: children),
       ),
     );
   }

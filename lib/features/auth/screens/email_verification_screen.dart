@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:splitmitra/widgets/ui_kit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:splitmitra/core/di/service_locator.dart';
@@ -57,7 +58,6 @@ class _EmailVerificationView extends StatelessWidget {
 
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Verify your email'),
             automaticallyImplyLeading: false,
             actions: [
               IconButton(
@@ -82,13 +82,17 @@ class _EmailVerificationView extends StatelessWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.mark_email_unread_outlined, size: 90),
+                      const SoftIcon(
+                        icon: Icons.mark_email_unread_rounded,
+                        size: 96,
+                        radius: 48,
+                      ),
                       const SizedBox(height: 28),
                       Text(
                         'Verify your email address',
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.headlineSmall
-                            ?.copyWith(fontWeight: FontWeight.bold),
+                            ?.copyWith(fontWeight: FontWeight.w800),
                       ),
                       const SizedBox(height: 16),
                       const Text(
@@ -96,17 +100,31 @@ class _EmailVerificationView extends StatelessWidget {
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 8),
-                      SelectableText(
-                        email,
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.bold),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.surfaceContainer,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: SelectableText(
+                          email,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(fontWeight: FontWeight.w700),
+                        ),
                       ),
                       const SizedBox(height: 20),
-                      const Text(
+                      Text(
                         'Open the email and tap the verification link. '
                         'If you cannot find the email, check your spam folder.',
                         textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          height: 1.45,
+                        ),
                       ),
                       const SizedBox(height: 32),
                       SizedBox(
