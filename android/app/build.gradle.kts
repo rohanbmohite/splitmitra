@@ -62,6 +62,10 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            // CI/Play builds must be signed with the upload key, never the debug key.
+            if (!keystorePropertiesFile.exists() && System.getenv("CI") != null) {
+                throw GradleException("android/key.properties missing: release signing secrets not configured")
+            }
             signingConfig = if (keystorePropertiesFile.exists()) {
                 signingConfigs.getByName("release")
             } else {
