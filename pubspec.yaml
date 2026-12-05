@@ -34,7 +34,7 @@ dependencies:
   easy_localization: ^3.0.7
 
   # Biometric & Secure Storage
-  local_auth: ^2.3.0
+  local_auth: ^3.0.2
   flutter_secure_storage: ^9.2.2
 
   # Charts (expense insights)
