@@ -1,0 +1,133 @@
+# Continuous integration: runs on every push and pull request to main.
+# It checks, tests and builds the app but NEVER publishes anything to Google Play.
+# Releasing is a separate, manual workflow: see release.yml.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  # release.yml reuses the quality and security jobs before publishing.
+  workflow_call:
+    inputs:
+      skip_build:
+        description: Skip building the signed AAB/APK artifacts
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Format, lint & tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: ./.github/actions/setup-app
+        with:
+          google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          firebase-options-dart: ${{ secrets.FIREBASE_OPTIONS_DART }}
+
+      - name: Check formatting
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Static analysis (lints are errors)
+        run: flutter analyze --fatal-infos --fatal-warnings
+
+      - name: Run tests with coverage
+        run: flutter test --coverage
+
+      - name: Coverage summary
+        if: always()
+        run: |
+          if [ -f coverage/lcov.info ]; then
+            pct=$(awk -F: '/^LF:/{t+=$2} /^LH:/{h+=$2} END{printf "%.1f", (t ? h*100/t : 0)}' coverage/lcov.info)
+            echo "### Test coverage: ${pct}% of lines in files under test" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: coverage
+          path: coverage/lcov.info
+          if-no-files-found: ignore
+          retention-days: 14
+
+  security:
+    name: Security scans
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # full history, so leaked secrets in old commits are found too
+
+      - name: Block committed signing keys & Firebase config
+        run: |
+          leaked=$(git ls-files | grep -E '(\.jks|\.keystore|key\.properties|google-services\.json|firebase_options\.dart|local\.properties)$' || true)
+          if [ -n "$leaked" ]; then
+            echo "::error::These files must never be committed:"
+            echo "$leaked"
+            exit 1
+          fi
+
+      - name: Secret scan (gitleaks)
+        run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.21.2 \
+            detect --source=/repo --redact --verbose --exit-code 1
+
+      - name: Dependency vulnerability scan (OSV)
+        run: |
+          curl -sSfL -o osv-scanner \
+            https://github.com/google/osv-scanner/releases/download/v1.9.2/osv-scanner_linux_amd64
+          chmod +x osv-scanner
+          ./osv-scanner --lockfile=pubspec.lock
+
+  build:
+    name: Build signed release (artifacts only)
+    needs: [quality]
+    # Empty on push/PR runs, so the build runs unless a caller opts out.
+    if: ${{ !inputs.skip_build }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: ./.github/actions/setup-app
+        with:
+          google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          firebase-options-dart: ${{ secrets.FIREBASE_OPTIONS_DART }}
+          keystore-base64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          keystore-password: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          key-alias: ${{ secrets.ANDROID_KEY_ALIAS }}
+          key-password: ${{ secrets.ANDROID_KEY_PASSWORD }}
+
+      - name: Build app bundle (AAB)
+        run: flutter build appbundle --release --obfuscate --split-debug-info=build/symbols
+
+      - name: Build APK (for direct install on test devices)
+        run: flutter build apk --release --obfuscate --split-debug-info=build/symbols
+
+      - name: Upload AAB
+        uses: actions/upload-artifact@v5
+        with:
+          name: app-release-aab
+          path: build/app/outputs/bundle/release/app-release.aab
+          retention-days: 14
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v5
+        with:
+          name: app-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14

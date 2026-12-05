@@ -1,0 +1,12 @@
+# Weekly PRs for outdated or vulnerable dependencies; each one runs through CI.
+version: 2
+updates:
+  - package-ecosystem: pub
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
