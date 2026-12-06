@@ -95,7 +95,7 @@ jobs:
 
   build:
     name: Build signed release (artifacts only)
-    needs: [quality]
+    needs: [quality, security]
     # Empty on push/PR runs, so the build runs unless a caller opts out.
     if: ${{ !inputs.skip_build }}
     runs-on: ubuntu-latest
