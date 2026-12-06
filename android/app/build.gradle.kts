@@ -1,22 +1,52 @@
 import java.util.Properties
 import java.io.FileInputStream
 
-val keystoreProperties = Properties()
-val keystorePropertiesFile = rootProject.file("key.properties")
-if (keystorePropertiesFile.exists()) {
-    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
-}
-
 plugins {
     id("com.android.application")
-    // START: FlutterFire Configuration
     id("com.google.gms.google-services")
     id("com.google.firebase.crashlytics")
-    // END: FlutterFire Configuration
     id("kotlin-android")
-    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Load signing properties after the plugins block.
+val keystoreProperties = Properties()
+val keystorePropertiesFile = rootProject.file("key.properties")
+
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.inputStream().use {
+        keystoreProperties.load(it)
+    }
+}
+
+fun requiredSigningProperty(name: String): String {
+    return keystoreProperties.getProperty(name)
+        ?.takeIf { it.isNotBlank() }
+        ?: throw GradleException(
+            "Missing or empty '$name' in android/key.properties"
+        )
+}
+
+val hasReleaseKeystore = keystorePropertiesFile.exists()
+
+if (!hasReleaseKeystore && System.getenv("CI") != null) {
+    throw GradleException(
+        "android/key.properties missing: release signing secrets not configured"
+    )
+}
+
+val releaseKeystoreFile = if (hasReleaseKeystore) {
+    file(requiredSigningProperty("storeFile"))
+} else {
+    null
+}
+
+if (releaseKeystoreFile != null && !releaseKeystoreFile.isFile) {
+    throw GradleException(
+        "Upload keystore not found: ${releaseKeystoreFile.absolutePath}"
+    )
+}
+
 
 android {
     namespace = "com.rohan.splitmitra"
@@ -43,16 +73,18 @@ android {
         versionName = flutter.versionName
     }
 
+    
     signingConfigs {
         create("release") {
-            if (keystorePropertiesFile.exists()) {
-                keyAlias = keystoreProperties["keyAlias"] as String
-                keyPassword = keystoreProperties["keyPassword"] as String
-                storeFile = file(keystoreProperties["storeFile"] as String)
-                storePassword = keystoreProperties["storePassword"] as String
+            if (hasReleaseKeystore) {
+                keyAlias = requiredSigningProperty("keyAlias")
+                keyPassword = requiredSigningProperty("keyPassword")
+                storeFile = releaseKeystoreFile
+                storePassword = requiredSigningProperty("storePassword")
             }
         }
     }
+
 
     buildTypes {
         release {
