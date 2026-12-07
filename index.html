@@ -1,257 +1,441 @@
 <!DOCTYPE html>
 <html lang="en">
-   <head>
-      <meta charset="UTF-8" />
-      <meta name="viewport" content="width=device-width, initial-scale=1" />
-      <title>SplitMitra Privacy Policy</title>
-      <style>
-         body {
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SplitMitra - Privacy Policy</title>
+
+    <meta name="description" content="Privacy Policy for SplitMitra, an app for tracking and splitting shared group expenses.">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
             font-family: Arial, Helvetica, sans-serif;
-            max-width: 760px;
-            margin: 40px auto;
-            padding: 0 16px;
-            line-height: 1.65;
-            color: #222;
-         }
-         h1 {
-            font-size: 1.7em;
-         }
-         h2 {
-            font-size: 1.2em;
-            margin-top: 2em;
-            border-bottom: 1px solid #ddd;
-            padding-bottom: 4px;
-         }
-         table {
-            border-collapse: collapse;
-            width: 100%;
+            line-height: 1.7;
+            color: #333333;
+            background-color: #f5f7fa;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 35px;
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        h1 {
+            color: #1f2937;
+            margin-bottom: 5px;
+        }
+
+        h2 {
+            color: #2563eb;
+            margin-top: 30px;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 8px;
+        }
+
+        p {
             margin: 12px 0;
-            font-size: 0.95em;
-         }
-         th,
-         td {
-            border: 1px solid #ccc;
-            padding: 8px;
+        }
+
+        a {
+            color: #2563eb;
+            text-decoration: none;
+            overflow-wrap: anywhere;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .updated {
+            color: #666666;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 18px 0;
+        }
+
+        th, td {
+            border: 1px solid #dddddd;
+            padding: 12px;
             text-align: left;
             vertical-align: top;
-         }
-         th {
-            background: #f3f3f8;
-         }
-      </style>
-   </head>
-   <body>
-      <h1>SplitMitra Privacy Policy</h1>
-      <p>
-         <strong>Last updated: 21 November 2026</strong> (policy version
-         2026-11-21)
-      </p>
+        }
 
-      <p>
-         SplitMitra helps groups track shared expenses and see
-         who owes whom. This policy explains what personal data we collect, why,
-         who can see it, how long we keep it, and how you can control it. It is
-         written to meet India's Digital Personal Data Protection Act, 2023 and
-         the rules made under it, and Google Play's User Data policy.
-      </p>
+        th {
+            background-color: #f1f5f9;
+            color: #1f2937;
+        }
 
-      <h2>1. Who we are</h2>
-      <p>
-         The data fiduciary (the party that decides how your data is used) is
-         <strong>Rohan Mohite</strong>, Mumbai, Maharashtra, India. Contact and
-         grievance email:
-         <a href="mailto:rohanmohite6785@gmail.com">rohanmohite6785@gmail.com</a>.
-      </p>
+        ul {
+            padding-left: 25px;
+        }
 
-      <h2>2. Who may use the app</h2>
-      <p>
-         SplitMitra is for people aged <strong>18 and over</strong>. We do not
-         knowingly collect data from anyone under 18. If you believe a child has
-         created an account, email us and we will delete it.
-      </p>
+        li {
+            margin-bottom: 10px;
+        }
 
-      <h2>3. Data we collect and why</h2>
-      <table>
-         <tr>
-            <th>Data</th>
-            <th>Why we use it</th>
-            <th>Required?</th>
-         </tr>
-         <tr>
-            <td>Name and email address</td>
-            <td>
-               Create and secure your account, show you to your group members,
-               let members add you by email
-            </td>
-            <td>Yes</td>
-         </tr>
-         <tr>
-            <td>Groups, expenses, amounts, categories, how costs are split</td>
-            <td>
-               Provide the app's core features: balances, settle-up suggestions,
-               charts, recurring reminders
-            </td>
-            <td>Yes</td>
-         </tr>
-         <tr>
-            <td>In-app notifications about activity in your groups</td>
-            <td>Tell you when a group member adds an expense</td>
-            <td>Yes</td>
-         </tr>
-         <tr>
-            <td>
-               Consent record (policy version accepted, time, your choices)
-            </td>
-            <td>Show that you agreed, and honour your choices</td>
-            <td>Yes</td>
-         </tr>
-         <tr>
-            <td>
-               Usage analytics and crash reports (app events, device model, OS
-               version, crash traces, your account ID)
-            </td>
-            <td>Find and fix bugs and understand which features are used</td>
-            <td>
-               <strong>No. Optional and off by default.</strong> Collected only
-               if you switch it on
-            </td>
-         </tr>
-      </table>
-      <p>
-         We do not collect your location, contacts, photos, microphone, or
-         biometric data. If you enable the biometric lock, fingerprint or face
-         verification is done by your phone's operating system; the app only
-         receives a yes or no result and never sees or stores your biometric
-         data. We do not use advertising identifiers and show no ads.
-      </p>
+        .footer {
+            margin-top: 35px;
+            padding-top: 20px;
+            border-top: 1px solid #e5e7eb;
+            color: #666666;
+            font-size: 14px;
+        }
 
-      <h2>4. Consent and how to withdraw it</h2>
-      <p>
-         When you create an account you confirm that you are 18 or older and
-         accept this policy. Optional analytics and crash reporting are a
-         separate choice that is off unless you switch it on. You can change
-         that choice at any time in <em>Settings &gt; Privacy &amp; Data</em>.
-         Withdrawing consent is as easy as giving it, and stops further
-         collection. If you withdraw acceptance of this policy for the core
-         service, we cannot provide the app to you, and you can delete your
-         account (section 9).
-      </p>
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
 
-      <h2>5. Who can see your data</h2>
-      <ul>
-         <li>
+            .container {
+                margin: 10px auto;
+                padding: 20px 15px;
+            }
+
+            table {
+                display: block;
+                overflow-x: auto;
+                white-space: normal;
+            }
+
+            th, td {
+                min-width: 130px;
+                padding: 9px;
+                font-size: 14px;
+            }
+
+            h1 {
+                font-size: 25px;
+            }
+
+            h2 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>SplitMitra Privacy Policy</h1>
+
+    <p class="updated">
+        <strong>Last updated: 7 December 2026</strong>
+        (Policy version 2026-12-07)
+    </p>
+
+    <p>
+        SplitMitra helps groups track shared expenses and see who owes whom.
+        This policy explains what personal data we collect, why, who can see it,
+        how long we keep it, and how you can control it.
+        It is written to meet India's Digital Personal Data Protection Act, 2023
+        and the rules made under it, and Google Play's User Data policy.
+    </p>
+
+    <h2>1. Who we are</h2>
+
+    <p>
+        The data fiduciary (the party that decides how your data is used) is
+        <strong>Rohan Mohite</strong>, Mumbai, Maharashtra, India.
+        Contact and grievance email:
+        <a href="mailto:rohanmohite6785@gmail.com">
+            rohanmohite6785@gmail.com
+        </a>.
+    </p>
+
+    <h2>2. Who may use the app</h2>
+
+    <p>
+        SplitMitra is for people aged <strong>18 and over</strong>.
+        We do not knowingly collect data from anyone under 18.
+        If you believe a child has created an account, email us and we will delete it.
+    </p>
+
+    <h2>3. Data we collect and why</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th>Why we use it</th>
+                <th>Required?</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr>
+                <td>Name and email address</td>
+                <td>
+                    Create and secure your account, show you to your group members,
+                    and let members add you by email.
+                </td>
+                <td>Yes</td>
+            </tr>
+
+            <tr>
+                <td>
+                    Groups, expenses, amounts, categories,
+                    and how costs are split
+                </td>
+                <td>
+                    Provide the app's core features: balances,
+                    settle-up suggestions, charts, and recurring reminders.
+                </td>
+                <td>Yes</td>
+            </tr>
+
+            <tr>
+                <td>In-app notifications about activity in your groups</td>
+                <td>
+                    Tell you when a group member adds an expense.
+                </td>
+                <td>Yes</td>
+            </tr>
+
+            <tr>
+                <td>Consent record (policy version accepted, time, your choices)</td>
+                <td>
+                    Show that you agreed, and honour your choices.
+                </td>
+                <td>Yes</td>
+            </tr>
+
+            <tr>
+                <td>
+                    Usage analytics (app events, device model, OS version,
+                    and your account ID)
+                </td>
+                <td>
+                    Understand which features are used and improve the app experience.
+                </td>
+                <td>
+                    <strong>No. Optional and off by default.</strong>
+                    Collected only if you switch it on.
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p>
+        We do not collect your location, contacts, photos, microphone,
+        or biometric data. If you enable the biometric lock, fingerprint or
+        face verification is done by your phone's operating system;
+        the app only receives a yes or no result and never sees or stores
+        your biometric data.
+    </p>
+
+    <p>
+        We do not use advertising identifiers and show no ads.
+        We do not use Firebase Crashlytics or collect crash reports through it.
+    </p>
+
+    <h2>4. Consent and how to withdraw it</h2>
+
+    <p>
+        When you create an account you confirm that you are 18 or older
+        and accept this policy. Optional analytics is a separate choice
+        that is off unless you switch it on.
+    </p>
+
+    <p>
+        You can change that choice at any time in
+        <strong>Settings &gt; Privacy &amp; Data</strong>.
+        Withdrawing consent is as easy as giving it, and stops further collection.
+    </p>
+
+    <p>
+        If you withdraw acceptance of this policy for the core service,
+        we cannot provide the app to you, and you can delete your account
+        (see section 9).
+    </p>
+
+    <h2>5. Who can see your data</h2>
+
+    <ul>
+        <li>
             <strong>Members of your groups</strong> can see the group's name,
             its member names, and its expenses.
-         </li>
-         <li>
+        </li>
+
+        <li>
             <strong>Other users</strong> can look you up by exact email address
-            when adding you to a group, and can see your name once you share a
-            group.
-         </li>
-         <li>We do not sell your data and do not share it for advertising.</li>
-      </ul>
+            when adding you to a group, and can see your name once you share a group.
+        </li>
 
-      <h2>6. Service providers and storage outside India</h2>
-      <p>
-         We use Google Firebase (Authentication, Cloud Firestore, and, only if
-         you opt in, Analytics and Crashlytics), provided by Google LLC, which
-         processes data on our behalf. Your account and expense data is stored
-         in Cloud Firestore. Google
-         may process some service data, such as authentication, analytics and
-         crash data, on servers outside India. Data is encrypted in transit, and
-         Google encrypts stored data by default.
-      </p>
+        <li>
+            We do not sell your data and do not share it for advertising.
+        </li>
+    </ul>
 
-      <h2>7. How long we keep data</h2>
-      <table>
-         <tr>
-            <th>Data</th>
-            <th>Retention</th>
-         </tr>
-         <tr>
-            <td>Account profile</td>
-            <td>Until you delete your account</td>
-         </tr>
-         <tr>
-            <td>In-app notifications</td>
-            <td>
-               Automatically deleted after 90 days, or when you delete your
-               account
-            </td>
-         </tr>
-         <tr>
-            <td>Groups and expenses</td>
-            <td>
-               Until the group is deleted. When you delete your account, expense
-               records in groups you shared remain so other members' balances
-               stay accurate. They show you only as "Deleted user" and are no
-               longer linked to your profile
-            </td>
-         </tr>
-         <tr>
-            <td>Analytics and crash data (if you opted in)</td>
-            <td>
-               Kept by Google Firebase under its standard retention periods, and
-               no longer collected once you opt out
-            </td>
-         </tr>
-      </table>
+    <h2>6. Service providers and storage outside India</h2>
 
-      <h2>8. Security</h2>
-      <p>
-         We protect data with account authentication, encrypted connections, and
-         database access rules that let only group members read a group's data.
-         No system is perfectly secure. If a personal data breach affects you,
-         we will tell you and the Data Protection Board of India as the law
-         requires.
-      </p>
+    <p>
+        We use Google Firebase (Authentication, Cloud Firestore, and,
+        only if you opt in, Analytics), provided by Google LLC,
+        which processes data on our behalf.
+    </p>
 
-      <h2>9. Your rights</h2>
-      <p>Under the DPDP Act you have the right to:</p>
-      <ul>
-         <li>
-            <strong>Access</strong> a summary of your data: use
-            <em>Settings &gt; Privacy &amp; Data &gt; Download my data</em>.
-         </li>
-         <li>
-            <strong>Correct</strong> your data: edit your name in
-            <em>Profile</em>.
-         </li>
-         <li>
-            <strong>Erase</strong> your data: use
-            <em>Settings &gt; Delete Account</em>, or request deletion at
-            <a href="delete-account.html">delete-account.html</a>.
-         </li>
-         <li><strong>Withdraw consent</strong> at any time (section 4).</li>
-         <li>
-            <strong>Grievance redressal</strong>: email
-            <a href="mailto:rohanmohite6785@gmail.com">rohanmohite6785@gmail.com</a>. We aim to
-            respond within 30 days, and in any case within the time the law
-            allows.
-         </li>
-         <li>
-            <strong>Nominate</strong> another person to exercise your rights if
-            you die or cannot act for yourself.
-         </li>
-      </ul>
-      <p>
-         If you are not satisfied with our response, you may complain to the
-         Data Protection Board of India.
-      </p>
+    <p>
+        Your account and expense data is stored in Cloud Firestore.
+        Google may process some service data, such as authentication
+        and analytics data, on servers outside India.
+        Data is encrypted in transit, and Google encrypts stored data by default.
+    </p>
 
-      <h2>10. Changes to this policy</h2>
-      <p>
-         If we change this policy in a material way, we will update the date
-         above and ask you to accept the new version in the app.
-      </p>
+    <h2>7. How long we keep data</h2>
 
-      <h2>11. Governing law</h2>
-      <p>This policy is governed by the laws of India.</p>
+    <table>
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th>Retention</th>
+            </tr>
+        </thead>
 
-      <h2>12. Contact</h2>
-      <p>
-         <strong>Rohan Mohite</strong>, Mumbai, Maharashtra, India &middot;
-         <a href="mailto:rohanmohite6785@gmail.com">rohanmohite6785@gmail.com</a>
-      </p>
-   </body>
+        <tbody>
+            <tr>
+                <td>Account profile</td>
+                <td>Until you delete your account.</td>
+            </tr>
+
+            <tr>
+                <td>In-app notifications</td>
+                <td>
+                    Automatically deleted after 90 days,
+                    or when you delete your account.
+                </td>
+            </tr>
+
+            <tr>
+                <td>Groups and expenses</td>
+                <td>
+                    Until the group is deleted. When you delete your account,
+                    expense records in groups you shared remain so other members'
+                    balances stay accurate. They show you only as
+                    "Deleted user" and are no longer linked to your profile.
+                </td>
+            </tr>
+
+            <tr>
+                <td>Analytics data (if you opted in)</td>
+                <td>
+                    Kept by Google Firebase under its standard retention periods,
+                    and no longer collected once you opt out.
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>8. Security</h2>
+
+    <p>
+        We protect data with account authentication, encrypted connections,
+        and database access rules that let only group members read a group's data.
+        No system is perfectly secure.
+    </p>
+
+    <p>
+        If a personal data breach affects you, we will tell you and the
+        Data Protection Board of India as the law requires.
+    </p>
+
+    <h2>9. Your rights</h2>
+
+    <p>Under the DPDP Act you have the right to:</p>
+
+    <ul>
+        <li>
+            <strong>Access</strong> a summary of your data:
+            use <strong>Settings &gt; Privacy &amp; Data &gt; Download my data</strong>.
+        </li>
+
+        <li>
+            <strong>Correct</strong> your data:
+            edit your name in <strong>Profile</strong>.
+        </li>
+
+        <li>
+            <strong>Erase</strong> your data:
+            use <strong>Settings &gt; Delete Account</strong>,
+            or request deletion at
+            <a href="https://rohanbmohite.github.io/splitmitra/delete-account.html">
+                Delete Account
+            </a>.
+        </li>
+
+        <li>
+            <strong>Withdraw consent</strong> at any time (section 4).
+        </li>
+
+        <li>
+            <strong>Grievance redressal:</strong>
+            email
+            <a href="mailto:rohanmohite6785@gmail.com">
+                rohanmohite6785@gmail.com
+            </a>.
+            We aim to respond within 30 days, and in any case within
+            the time the law allows.
+        </li>
+
+        <li>
+            <strong>Nominate</strong> another person to exercise your rights
+            if you die or cannot act for yourself.
+        </li>
+    </ul>
+
+    <p>
+        If you are not satisfied with our response,
+        you may complain to the Data Protection Board of India.
+    </p>
+
+    <h2>10. Changes to this policy</h2>
+
+    <p>
+        If we change this policy in a material way, we will update the date above
+        and ask you to accept the new version in the app.
+    </p>
+
+    <h2>11. Governing law</h2>
+
+    <p>
+        This policy is governed by the laws of India.
+    </p>
+
+    <h2>12. Contact</h2>
+
+    <p>
+        <strong>Rohan Mohite</strong><br>
+        Mumbai, Maharashtra, India<br>
+        Email:
+        <a href="mailto:rohanmohite6785@gmail.com">
+            rohanmohite6785@gmail.com
+        </a>
+    </p>
+
+    <div class="footer">
+        <p>
+            &copy; 2026 SplitMitra. All rights reserved.
+        </p>
+    </div>
+
+</div>
+
+</body>
 </html>
