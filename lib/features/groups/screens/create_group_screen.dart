@@ -364,6 +364,13 @@ class _CreateGroupViewState extends State<_CreateGroupView> {
                                                 .addMemberByEmail(value);
                                             _emailController.clear();
                                           },
+                                          onChanged: (value) {
+                                            if (formState.memberError != null) {
+                                              context
+                                                  .read<CreateGroupFormCubit>()
+                                                  .clearMemberError();
+                                            }
+                                          },
                                         ),
                                       ),
                                       const SizedBox(width: 8),

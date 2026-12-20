@@ -57,14 +57,22 @@ class _DeveloperModeGuardState extends State<DeveloperModeGuard>
 
   Future<void> _checkDeveloperMode() async {
     final isDevMode = await _isDeveloperModeEnabled();
+    if (!mounted) return;
+
     final prefs = await SharedPreferences.getInstance();
 
     if (!isDevMode) {
       await prefs.remove(_dismissedKey);
+
+      // Remove the warning when Developer Options is disabled.
+      _overlayEntry?.remove();
+      _overlayEntry = null;
+
       return;
     }
 
     final alreadyDismissed = prefs.getBool(_dismissedKey) ?? false;
+
     if (!alreadyDismissed && _overlayEntry == null) {
       _showOverlayWarning();
     }

@@ -17,7 +17,7 @@ class CreateGroupFormCubit extends Cubit<CreateGroupFormState> {
     final email = rawEmail.trim();
     if (email.isEmpty) return;
 
-    emit(state.copyWith(isAddingMember: true, memberError: null));
+    emit(state.copyWith(isAddingMember: true, clearMemberError: true));
 
     if (state.memberEmails.contains(email)) {
       emit(state.copyWith(isAddingMember: false, memberError: 'Already added'));
@@ -40,7 +40,7 @@ class CreateGroupFormCubit extends Cubit<CreateGroupFormState> {
       state.copyWith(
         isAddingMember: false,
         memberEmails: [...state.memberEmails, email],
-        memberError: null,
+        clearMemberError: true,
       ),
     );
   }
@@ -64,5 +64,9 @@ class CreateGroupFormCubit extends Cubit<CreateGroupFormState> {
 
   void reset() {
     emit(const CreateGroupFormState());
+  }
+
+  void clearMemberError() {
+    emit(state.copyWith(clearMemberError: true));
   }
 }

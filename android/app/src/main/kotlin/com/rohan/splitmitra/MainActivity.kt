@@ -13,12 +13,21 @@ class MainActivity : FlutterFragmentActivity() {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {
-                "openDeveloperOptions" -> {
-                    val intent = Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
-                    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                    startActivity(intent)
-                    result.success(null)
-                }
+                
+"openDeveloperOptions" -> {
+    try {
+        val intent = Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
+        startActivity(intent)
+        result.success(null)
+    } catch (e: Exception) {
+        result.error(
+            "SETTINGS_ERROR",
+            "Unable to open Developer Options",
+            e.message
+        )
+    }
+}
+
                 "isDeveloperModeEnabled" -> {
                     val isEnabled = Settings.Global.getInt(
                         contentResolver,

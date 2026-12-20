@@ -19,11 +19,12 @@ class CreateGroupFormState extends Equatable {
     List<String>? memberEmails,
     String? memberError,
     bool? isAddingMember,
+    bool clearMemberError = false,
   }) {
     return CreateGroupFormState(
       selectedEmoji: selectedEmoji ?? this.selectedEmoji,
       memberEmails: memberEmails ?? this.memberEmails,
-      memberError: memberError ?? this.memberError,
+      memberError: clearMemberError ? null : memberError ?? this.memberError,
       isAddingMember: isAddingMember ?? this.isAddingMember,
     );
   }
